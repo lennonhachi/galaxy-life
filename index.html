@@ -45,12 +45,16 @@ header.top p{margin:6px 0 0;color:#e9cfa8;max-width:46ch}
 
 <style>
 #setup{padding-block:0 48px}
-.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.modes{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
 .mode{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
 .mode h2{font-size:26px;margin-bottom:6px}
 .mode p{color:var(--dim);margin:0 0 16px}
 .mode.fate{background:linear-gradient(160deg,#3a1610,#130d0b);color:#f6e4c6;border-color:#5a2a1f}
 .mode.fate p{color:#d8b892}
+.mode.jedi{background:linear-gradient(160deg,#0d2a30,#08151a);color:#dff4f5;border-color:#1f4a52}
+.mode.jedi p{color:#9fc9cf}
+.mode.jedi .go{background:#62d3db;border-color:#62d3db;color:#04161a}
+.st.dark b{color:#e2473b}.st.dark .bar i{background:linear-gradient(90deg,#62d3db,#e2473b)}
 .go{background:var(--acc);border-color:var(--acc);color:#1a0c07;font-weight:900;width:100%;font-size:17px}
 .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px 14px;margin-bottom:18px}
 label.f{display:grid;gap:4px;font-size:14px;color:var(--dim)}
@@ -103,6 +107,11 @@ label.f input,label.f select{min-height:44px;font-size:16px;border-radius:10px;b
       <h2>運命に任せる</h2>
       <p>種族も星も時代も家庭も、フォースの素質も、すべて偶然で決まる。ほとんどの人はジェダイでも英雄でもない。生まれてみるまで何もわからない、いちばんリアルな人生。</p>
       <button class="go" id="fateBtn">生まれる</button>
+    </div>
+    <div class="mode jedi">
+      <h2>ジェダイの運命</h2>
+      <p>約60 BBY、強いフォースを持って生まれる。7歳ごろに力が目覚め、ジェダイ・マスターに導かれて騎士団へ。やがて評議会の一員としてクローン大戦を戦う。だが過去の選択が、愛や憎しみや裏切りとともに、あなたを闇へと誘う。名前・性別・種族・出身星は「自分で選んで生まれる」の欄で選んだものを使う(ランダムのままでもいい)。</p>
+      <button class="go" id="jediBtn">ジェダイとして生まれる</button>
     </div>
   </div>
   <p class="note" id="setupMsg"></p>
@@ -338,6 +347,8 @@ function newLife(c){
     forceTrue:c.force!==""&&c.force!=null?Number(c.force):randForce(),forceKnown:c.force!==""&&c.force!=null&&Number(c.force)>0,forceShown:0,
     birth,year:birth,age:0,location:"",job:"なし",health:100,credits:{"極貧":0,"貧しい":50,"ふつう":500,"裕福":20000,"名家・権力者の家":500000}[cls],reputation:0,
     log:[],chap:0,narr:"",choices:[],dead:false,epitaph:"",fate:!!c.fate};
+  if(c.jedi){S.mode='jedi';S.forceTrue=92+Math.floor(Math.random()*8);S.forceKnown=false;S.birth=S.year=-60+Math.round(Math.random()*4-2);S.deathAge=68+Math.floor(Math.random()*8);S.dark=0;
+    if(!c.world)S.world=pick(["コルサント","ナブー","コレリア","オルデラン","ダントゥイーン","ライロス","モン・カラ","キャッシーク","ロザル","タトゥイーン"])}
   S.location=S.world;
   save();show();turn(null);
 }
@@ -365,8 +376,15 @@ function sys(){return `あなたは「スター・ウォーズ」の銀河の正
 - 前向きな話ばかりにせず、裏切り、失敗、幸運、笑える出来事、静かな日常なども混ぜて、人生に起伏をつける。
 - choicesは性格がはっきり違う3つの短い行動(各30字以内)。慎重な道・大胆な道・意外な道のように方向をばらし、毎章同じパターンにしない。
 - どの選択肢を選んでもドラマチックになるようにする。退屈な結果になる「安全な選択肢」は作らない。慎重な道を選んでも、代償、皮肉な結果、予想外の出会い、後で効いてくる伏線などが必ず起こる。プレイヤーの行動(自由入力も含む)の結果は、成功しても失敗しても、次の章で必ず大きな変化として描く。何も起きない結果や、元の状況に戻るだけの結果は禁止。
-必ず次のJSONだけを返す:
-{"narration":string,"years_passed":number(小数可),"location":string,"job":string,"faction":string(今の所属。なければ「なし」。例:帝国軍 第4歩兵連隊 伍長、反乱同盟の協力者),"delta":{"health":number,"credits":number,"reputation":number},"force_revealed":boolean,"force_level_now":number(本人が今感じている強さ0-100、未覚醒なら0),"scene":"desert|city|forest|ocean|snow|space|swamp|volcano|clouds|plains|ruins のどれか1つ(今いる場所の景色)","moment":{"type":"none|birth|force|battle|faction|history|death|loss|triumph","title":"15字以内の見出し"}(人生の大きな節目だけnone以外にする。目安は4章に1回以下。battle=戦闘や襲撃に巻き込まれる、faction=勢力への入隊・離脱・裏切り、history=正史の大事件に居合わせる、loss=大切な人を失う、triumph=昇進・成功・大きな勝利、force=フォースの覚醒や修行の転機、death=主人公の死),"montage":string(飛ばした年月のまとめ、2〜3文。誕生の章は空文字),"people":[{"name":string,"rel":string(関係、10字以内。例:幼なじみ、宿敵、師匠、妻),"note":string(今の状態、20字以内。死んだ人は「故人」と書く)}](因縁の人物の最新リスト。最大6人。主人公は含めない),"threads":[string](未回収の伏線、各30字以内、最大4つ。プレイヤーには見せない),"log_entry":string(年表用、25字以内),"choices":[string,string,string],"dead":boolean,"epitaph":string(死んだ時だけ、人生の総括200字程度。他は空文字)}`}
+${S.mode==='jedi'?`【ジェダイの運命モード:このルールを最優先する】
+- 主人公は非常に強いフォースを持つ。5歳以降の第2章(7歳ごろ)で必ずフォースが覚醒し(force_revealed=true、moment=force)、その出来事がきっかけでジェダイ・マスターと出会い、ジェダイ聖堂に迎えられる。師となるマスターは架空でも正史の人物でもよいが、師弟関係を物語の軸にして何度も描く。
+- その後、パダワン、ナイト、マスターと昇っていき、30代後半(クローン大戦の前後)にはジェダイ評議会のメンバーになる。クローン大戦(22〜19 BBY)では将軍としてクローン・トルーパーを率い、正史の戦い(ジオノーシス、クリストフシス、ライロス、アンバラ、ウータパウなど)を戦う。正史の大事件の結果は変えない。19 BBYのオーダー66とジェダイ粛清も正史どおり起き、主人公の人生を大きく揺さぶる。
+- フリと落ち:前半(1〜14章)で、のちにダークサイドへ向かう原因になる「闇の種」を必ず何度かまく。例:禁じられた愛や執着、家族や師を守れなかった怒り、評議会への不信、復讐心、禁断の知識への好奇心、守るためなら掟を破る傾向。まいた種はthreadsに「【闇の種】〜」として残す。プレイヤーの選択がそのまま種になるように、選択肢には時々、愛着・怒り・掟破り・力への誘惑に関わる道を混ぜる。
+- 後半(15章以降)、まいた闇の種が具体的な形で返ってくる。愛する人の危機、裏切り、師や仲間の死、粛清の中での憎しみなどをきっかけに、闇の誘惑が必ず訪れる。誘惑のきっかけは必ず過去の章の出来事や選択につなげ、「あの時のあの選択が」と分かるように描く(montageやnarrationで過去に触れる)。
+- 闇に落ちるかどうかは、闇の度合い(dark)とプレイヤーの選択で決まる。誘惑に抗えば光にとどまれるが、代償を払う。落ちた場合も、シスの弟子、審問官、独自の闇の道など、ドラマチックに描く。落ちた後に光へ戻る救いの道を示してもよい。
+- dark_deltaで闇の度合いを毎章-10〜+20の範囲で増減させる。怒り、執着、掟破り、恐れからの行動で増え、無私の行動や手放す選択で減る。現在の値はプロフィールにある。
+`:''}必ず次のJSONだけを返す:
+{"narration":string,"years_passed":number(小数可),"location":string,"job":string,"faction":string(今の所属。なければ「なし」。例:帝国軍 第4歩兵連隊 伍長、反乱同盟の協力者),"delta":{"health":number,"credits":number,"reputation":number},"force_revealed":boolean,"force_level_now":number(本人が今感じている強さ0-100、未覚醒なら0),"scene":"desert|city|forest|ocean|snow|space|swamp|volcano|clouds|plains|ruins のどれか1つ(今いる場所の景色)","moment":{"type":"none|birth|force|battle|faction|history|death|loss|triumph","title":"15字以内の見出し"}(人生の大きな節目だけnone以外にする。目安は4章に1回以下。battle=戦闘や襲撃に巻き込まれる、faction=勢力への入隊・離脱・裏切り、history=正史の大事件に居合わせる、loss=大切な人を失う、triumph=昇進・成功・大きな勝利、force=フォースの覚醒や修行の転機、death=主人公の死),"montage":string(飛ばした年月のまとめ、2〜3文。誕生の章は空文字),"people":[{"name":string,"rel":string(関係、10字以内。例:幼なじみ、宿敵、師匠、妻),"note":string(今の状態、20字以内。死んだ人は「故人」と書く)}](因縁の人物の最新リスト。最大6人。主人公は含めない),"threads":[string](未回収の伏線、各30字以内、最大6つ。プレイヤーには見せない),"dark_delta":number(闇の度合いの増減。ジェダイの運命モード以外は0),"log_entry":string(年表用、25字以内),"choices":[string,string,string],"dead":boolean,"epitaph":string(死んだ時だけ、人生の総括200字程度。他は空文字)}`}
 
 function deathAge(){if(!S.deathAge){const L=(SP[S.species]||SP['人間']).life;S.deathAge=Math.round(Math.min(L*(0.85+Math.random()*0.2),130))}return S.deathAge}
 function ageAt(i){return i<=1?5:5+(i-1)*(deathAge()-5)/28}
@@ -375,7 +393,7 @@ function profile(){return `主人公:${S.name}(${S.sex}、${S.species})。出身
 現在:${yr(Math.floor(S.year))}、${Math.floor(S.age)}歳、場所:${S.location}、職業:${S.job}、所属:${S.faction||'なし'}、健康${S.health}、資産${S.credits}クレジット、評判${S.reputation}、本人が自覚しているフォース:${S.forceKnown?S.forceShown:"自覚なし"}。
 ${S.chap>=1?`この章:5歳以降の第${Math.min(S.chap,29)}章(全29章)。主人公は約${Math.floor(ageAt(S.chap))}歳、銀河暦${yr(Math.floor(S.birth+ageAt(S.chap)))}。前の章から約${Math.max(0,Math.round(ageAt(S.chap)-S.age))}年後。今は「${stage(ageAt(S.chap))}」。${S.chap>=29?'【この章で必ず主人公の人生を終える(dead=true)】':S.chap>=26?'【人生の締めくくりが近い】':''}`:'この章:誕生'}
 因縁の人物:${(S.people||[]).map(p=>`${p.name}(${p.rel}・${p.note})`).join('、')||'まだいない'}
-未回収の伏線:${(S.threads||[]).join(' / ')||'なし'}
+${S.mode==='jedi'?`闇の度合い:${S.dark|0}/100(70以上なら闇に落ちる寸前、90以上なら落ちている)\n`:''}未回収の伏線:${(S.threads||[]).join(' / ')||'なし'}
 これまでの年表:\n${S.log.slice(-25).map(l=>`${yr(l.y)} ${l.a}歳 ${l.t}`).join('\n')||"(誕生前)"}`}
 
 const PROXY_URL='https://restless-credit-3e85galaxy-life.lennonhachi.workers.dev'; // 中継サーバーのURL。空ならAPIキー方式
@@ -442,7 +460,8 @@ function apply(r,action){
   S.scene=SCENES.includes(r.scene)?r.scene:guessScene(S.location);
   S.montage=String(r.montage||'').slice(0,300);
   if(Array.isArray(r.people))S.people=r.people.slice(0,6).filter(p=>p&&p.name).map(p=>({name:String(p.name).slice(0,20),rel:String(p.rel||'').slice(0,12),note:String(p.note||'').slice(0,30)}));
-  if(Array.isArray(r.threads))S.threads=r.threads.slice(0,4).map(t=>String(t).slice(0,60));
+  if(Array.isArray(r.threads))S.threads=r.threads.slice(0,6).map(t=>String(t).slice(0,60));
+  if(S.mode==='jedi')S.dark=Math.max(0,Math.min(100,(S.dark|0)+(Number(r.dark_delta)||0)));
   S.narr=r.narration;
   S.choices=Array.isArray(r.choices)?r.choices.slice(0,3).map(c=>String(c).slice(0,80)):[];
   if(r.log_entry)S.log.push({y:Math.floor(S.year),a:Math.floor(S.age),t:String(r.log_entry).slice(0,40)});
@@ -463,7 +482,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 
 function render(){
   $('who').innerHTML=`<strong>${esc(S.name)}</strong><span>${esc(S.species)}・${esc(S.sex)}</span><span>${esc(S.world)}生まれ(${yr(S.birth)})</span><span>家庭:${esc(S.cls)}</span>`;
-  $('hud').innerHTML=stat('銀河暦',yr(Math.floor(S.year)))+stat('年齢',Math.floor(S.age)+'歳')+stat('健康',S.health,S.health)+stat('資産',S.credits.toLocaleString()+' cr')+stat('評判',S.reputation,(S.reputation+100)/2)+stat('現在地',esc(S.location))+stat('職業',esc(S.job))+stat('所属',esc(S.faction||'なし'))+(S.forceKnown?stat('フォース',S.forceShown,S.forceShown,'force'):stat('フォース','???'));
+  $('hud').innerHTML=stat('銀河暦',yr(Math.floor(S.year)))+stat('年齢',Math.floor(S.age)+'歳')+stat('健康',S.health,S.health)+stat('資産',S.credits.toLocaleString()+' cr')+stat('評判',S.reputation,(S.reputation+100)/2)+stat('現在地',esc(S.location))+stat('職業',esc(S.job))+stat('所属',esc(S.faction||'なし'))+(S.forceKnown?stat('フォース',S.forceShown,S.forceShown,'force'):stat('フォース','???'))+(S.mode==='jedi'?stat('光と闇',(S.dark|0)<30?'光':(S.dark|0)<70?'揺らぎ':(S.dark|0)<90?'闇の淵':'闇',S.dark|0,'dark'):'');
   $('scene').innerHTML=sceneSVG(S.scene||guessScene(S.location),S.chap);$('portrait').innerHTML=portraitSVG(S);
   $('chap').textContent=S.chap?`第${S.chap}章 ・ ${S.chap>1?stage(S.age)+' ・ ':''}${yr(Math.floor(S.year))}`:'';
   $('narr').className='';$('narr').textContent=S.narr;
@@ -486,6 +505,7 @@ function saveInfo(){const el=$('saveInfo');if(!el)return;el.textContent=S?`保�
 
 $('chooseBtn').onclick=()=>newLife({name:$('fName').value.trim(),sex:$('fSex').value,species:$('fSpecies').value,world:$('fWorld').value,era:$('fEra').value,cls:$('fClass').value,force:$('fForce').value});
 $('fateBtn').onclick=()=>newLife({fate:true});
+$('jediBtn').onclick=()=>newLife({jedi:true,name:$('fName').value.trim(),sex:$('fSex').value,species:$('fSpecies').value,world:$('fWorld').value,cls:$('fClass').value});
 $('freeForm').onsubmit=e=>{e.preventDefault();const v=$('freeIn').value.trim();if(!v)return;$('freeIn').value='';act(v)};
 let confirmReset=false;
 $('resetBtn').onclick=()=>{if(!S.dead&&!confirmReset){confirmReset=true;$('resetBtn').textContent='本当に? もう一度押す';setTimeout(()=>{confirmReset=false;$('resetBtn').textContent='新しい人生'},3000);return}
