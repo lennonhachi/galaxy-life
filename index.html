@@ -357,8 +357,11 @@ const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null
 let KEY=LS('galaxyLifeKey')||'';let MODEL=LS('galaxyLifeModel')||'gemini-3.5-flash';
 const API='https://generativelanguage.googleapis.com/v1beta/';
 async function gemini(text){
-  const res=PROXY_URL?await fetch(PROXY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})}):await fetch(API+'models/'+encodeURIComponent(MODEL)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':KEY},
+  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),75000);
+  let res;try{res=PROXY_URL?await fetch(PROXY_URL,{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({text})}):await fetch(API+'models/'+encodeURIComponent(MODEL)+':generateContent',{method:'POST',signal:ac.signal,headers:{'Content-Type':'application/json','x-goog-api-key':KEY},
     body:JSON.stringify({contents:[{role:'user',parts:[{text}]}],generationConfig:{responseMimeType:'application/json',temperature:1}})});
+  }catch(e){clearTimeout(tm);const x=new Error('net');x.status=e.name==='AbortError'?'timeout':'net';throw x}
+  clearTimeout(tm);
   if(!res.ok){const e=new Error('http');e.status=res.status;try{e.detail=(await res.json())?.error?.message}catch(_){};throw e}
   const j=await res.json();
   const t=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');
@@ -384,15 +387,15 @@ async function loadModels(){
 async function turn(action){
   if(busy||S.dead)return;busy=true;
   $('gameErr').hidden=true;$('choices').innerHTML='';$('freeForm').hidden=true;
-  $('narr').className='wait dots';$('narr').textContent=S.chap?'時が流れていく':'産声が上がる';
+  $('narr').className='wait dots';const base=S.chap?'時が流れていく':'産声が上がる';$('narr').textContent=base;const t0=Date.now();const tick=setInterval(()=>{const n=Math.floor((Date.now()-t0)/1000);if(n>=8)$('narr').textContent=base+`(${n}秒)`},1000);
   if(!KEY&&!PROXY_URL){busy=false;err('先にGemini APIキーを設定してね(右上の「APIキー」)。');return}
   const last=S.narr?`\n直前の場面:${S.narr}`:'';
   const msg=`${profile()}${last}\n\n${action==null?"主人公が生まれる場面から始めて。生まれた時代と場所の空気、家族を描く。years_passedは0、choicesは空配列でよい。":action==="__age5"?"5歳になるまで時間を進める。years_passedは5。0〜5歳の幼少期に起きたことを短く振り返り、5歳の主人公の今の場面を描く。choicesは5歳の子どもが取れる行動にする。":"プレイヤーの行動:"+action}`;
   try{
     const r=await gemini(sys()+"\n\n"+msg);
-    apply(r,action);
-  }catch(e){
-    err(e?.status===429?'無料枠の回数制限に当たったみたい。少し待つか、別のモデルを選んでもう一度試してね。':e?.status===400||e?.status===403?(PROXY_URL?'サーバー側でエラーが起きた。少し待ってもう一度試してね。':'APIキーかモデルに問題があるみたい。「APIキー」から設定を確認してね。'):'物語の生成に失敗した。もう一度試してね。');
+    clearInterval(tick);apply(r,action);
+  }catch(e){clearInterval(tick);
+    err(e?.status==='timeout'?'時間がかかりすぎて止まった。電波のいい場所で「もう一度試す」を押してね。':e?.status==='net'?'通信できなかった。電波を確認して「もう一度試す」を押してね。':e?.status===429?'無料枠の回数制限に当たったみたい。少し待つか、別のモデルを選んでもう一度試してね。':e?.status===400||e?.status===403?(PROXY_URL?'サーバー側でエラーが起きた。少し待ってもう一度試してね。':'APIキーかモデルに問題があるみたい。「APIキー」から設定を確認してね。'):'物語の生成に失敗した。もう一度試してね。');
   }
   busy=false;
 }
