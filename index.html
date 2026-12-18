@@ -367,9 +367,10 @@ function sys(){return `あなたは「スター・ウォーズ」の銀河の正
 - 1つの章で1つの山場を描き切り、同じ状況を次の章に引き延ばさない。前の章の続きは、時間が飛んだ後の結果としてmontageで片づけ、narrationは新しい場面から始める。子ども時代も長居せず、テンポよく進める。
 - 起承転結は年代ごと(幼少期、10代、20代、30代…)につける。プロフィールにある今の年代と、その中の位置に合わせる。起=その年代の新しい始まり、承=広がりと深まり、転=大きな危機やどんでん返し、結=その年代の決着と次の年代への橋渡し。
 - 各章の文章は3つに分けて書く。画面ではこの順に表示される。
-  1. result:前の章でプレイヤーが選んだ行動の直接の結果を1〜3文で。選んだ行動がどうなったか(成功・失敗・代償・意外な展開)をはっきり描き、「あの選択が」と実感できるようにする。誕生の章と5歳の章は空文字。
-  2. montage:今回の展開のベースになる話を2〜3文で。前の章から今までの年月に何があったか(出会いと別れ、主人公の変化、立場の出世)と、今どんな状況にいるか。
-  3. narration:今回の選択を迫られる場面。下の文字数で、決断の直前の緊張した瞬間を描き、プレイヤーが何を選ばなければならないかが分かるところで止める。
+  1. result:前の章の出来事にここで完全に決着をつける。選んだ行動がどうなったか(成功・失敗・代償・意外な展開)と、それがその後の人生にどう響いたか(数か月〜数年の波及)までを2〜4文で書き切る。「あの選択が」と実感できるようにする。前の章の場面はここで終わりにし、以降の文章で続きを書かない。誕生の章と5歳の章は空文字。
+  2. montage:今回の展開のベースになる話を2〜3文で。前の章から今までの年月に何があったか(出会いと別れ、主人公の変化、立場の出世)と、今の新しい年齢・時期に主人公がどこで何をしているか。
+  3. narration:今回の選択を迫られる場面。前の章とは別の時期の、新しい出来事・新しい問題から始める。前の章と同じ相手との同じやり取りの続き、同じ問題の延長は禁止(因縁の人物や伏線は、新しい事件の中で新しい形で再登場させるのはよい)。下の文字数で、決断の直前の緊張した瞬間を描き、何を選ばなければならないかが分かるところで止める。
+- 各章の選択は、人生を分ける重大な決断にする。3つの選択肢は、選べばその後の人生が大きく分かれるものにし、選んだ結果は次の章のresultで必ず決着し、さらに後の章にも影響させる(伏線にする)。プロフィールにある「過去の重要な選択」を何度も振り返り、物語の原因として使う。
 - 主人公は第29章より前には死なない(重傷、捕虜、失脚などはあり)。第29章で必ず死か人生の締めくくりを迎え、dead=trueにする。
 - 年齢に合った選択肢を出す(子どものうちは子どもにできる行動)。
 - 因縁の人物を大切にする。親友、恋人や家族、師匠、宿敵、裏切り者など、主人公と関係の深い架空の人物を少しずつ増やし、何度も再登場させる。再会、裏切り、恩返し、死別、和解などで関係を変化させる。新しい人物ばかり出さず、すでに名前のある人物をできるだけ使う。
@@ -388,11 +389,18 @@ ${S.mode==='jedi'?`【ジェダイの運命モード:このルールを最優先
 - その後、パダワン、ナイト、マスターと昇っていき、30代後半(クローン大戦の前後)にはジェダイ評議会のメンバーになる。クローン大戦(22〜19 BBY)では将軍としてクローン・トルーパーを率い、正史の戦い(ジオノーシス、クリストフシス、ライロス、アンバラ、ウータパウなど)を戦う。正史の大事件の結果は変えない。19 BBYのオーダー66とジェダイ粛清も正史どおり起き、主人公の人生を大きく揺さぶる。
 - フリと落ち:前半(1〜14章)で、のちにダークサイドへ向かう原因になる「闇の種」を必ず何度かまく。例:禁じられた愛や執着、家族や師を守れなかった怒り、評議会への不信、復讐心、禁断の知識への好奇心、守るためなら掟を破る傾向。まいた種はthreadsに「【闇の種】〜」として残す。プレイヤーの選択がそのまま種になるように、選択肢には時々、愛着・怒り・掟破り・力への誘惑に関わる道を混ぜる。
 - 後半(15章以降)、まいた闇の種が具体的な形で返ってくる。愛する人の危機、裏切り、師や仲間の死、粛清の中での憎しみなどをきっかけに、闇の誘惑が必ず訪れる。誘惑のきっかけは必ず過去の章の出来事や選択につなげ、「あの時のあの選択が」と分かるように描く(montageやnarrationで過去に触れる)。
-- 闇に落ちるかどうかは、闇の度合い(dark)とプレイヤーの選択で決まる。誘惑に抗えば光にとどまれるが、代償を払う。落ちた場合も、シスの弟子、審問官、独自の闇の道など、ドラマチックに描く。落ちた後に光へ戻る救いの道を示してもよい。
-- dark_deltaで闇の度合いを毎章-10〜+20の範囲で増減させる。怒り、執着、掟破り、恐れからの行動で増え、無私の行動や手放す選択で減る。現在の値はプロフィールにある。
+- 闇に落ちるかどうかは、AIではなくプレイヤーの選択の積み重ね(闇の度合い)で決まる。プロフィールの【運命の指示】に必ず従う。光にとどまる場合も、誘惑と代償をドラマチックに描く。落ちた場合は、シスの弟子、審問官、独自の闇の道などとして生き、その後の選択しだいで救いの道もありうる。
+- choice_darkには、今回の3つの選択肢それぞれを選んだときの闇の度合いの増減を、choicesと同じ順番で入れる(-15〜+25)。怒り、執着、憎しみ、掟破り、恐れ、力への渇望からの行動は増え、無私、許し、手放す選択は減る。毎章、3つのうち少なくとも1つは光の道、多くの章で1つは魅力的な闇の道にする。ただし選択肢の文には光・闇と書かない。
+- dark_deltaは、前の章でプレイヤーが自由入力で行動したときだけ、その行動の闇の度合いの増減を入れる(選択肢を選んだ場合は0でよい)。
 `:''}必ず次のJSONだけを返す:
-{"narration":string,"years_passed":number(小数可),"location":string,"job":string,"faction":string(今の所属。なければ「なし」。例:帝国軍 第4歩兵連隊 伍長、反乱同盟の協力者),"delta":{"health":number,"credits":number,"reputation":number},"force_revealed":boolean,"force_level_now":number(本人が今感じている強さ0-100、未覚醒なら0),"scene":"desert|city|forest|ocean|snow|space|swamp|volcano|clouds|plains|ruins のどれか1つ(今いる場所の景色)","moment":{"type":"none|birth|force|battle|faction|history|death|loss|triumph","title":"15字以内の見出し"}(人生の大きな節目だけnone以外にする。目安は4章に1回以下。battle=戦闘や襲撃に巻き込まれる、faction=勢力への入隊・離脱・裏切り、history=正史の大事件に居合わせる、loss=大切な人を失う、triumph=昇進・成功・大きな勝利、force=フォースの覚醒や修行の転機、death=主人公の死),"result":string(前の選択の直接の結果、1〜3文。誕生と5歳の章は空文字),"montage":string(今回の展開のベース、2〜3文。誕生の章は空文字),"people":[{"name":string,"rel":string(関係、10字以内。例:幼なじみ、宿敵、師匠、妻),"note":string(今の状態、20字以内。死んだ人は「故人」と書く)}](因縁の人物の最新リスト。最大6人。主人公は含めない),"threads":[string](未回収の伏線、各30字以内、最大6つ。プレイヤーには見せない),"dark_delta":number(闇の度合いの増減。ジェダイの運命モード以外は0),"log_entry":string(年表用、25字以内),"choices":[string,string,string],"dead":boolean,"epitaph":string(死んだ時だけ、人生の総括200字程度。他は空文字)}`}
+{"narration":string,"years_passed":number(小数可),"location":string,"job":string,"faction":string(今の所属。なければ「なし」。例:帝国軍 第4歩兵連隊 伍長、反乱同盟の協力者),"delta":{"health":number,"credits":number,"reputation":number},"force_revealed":boolean,"force_level_now":number(本人が今感じている強さ0-100、未覚醒なら0),"scene":"desert|city|forest|ocean|snow|space|swamp|volcano|clouds|plains|ruins のどれか1つ(今いる場所の景色)","moment":{"type":"none|birth|force|battle|faction|history|death|loss|triumph","title":"15字以内の見出し"}(人生の大きな節目だけnone以外にする。目安は4章に1回以下。battle=戦闘や襲撃に巻き込まれる、faction=勢力への入隊・離脱・裏切り、history=正史の大事件に居合わせる、loss=大切な人を失う、triumph=昇進・成功・大きな勝利、force=フォースの覚醒や修行の転機、death=主人公の死),"result":string(前の選択の直接の結果、1〜3文。誕生と5歳の章は空文字),"montage":string(今回の展開のベース、2〜3文。誕生の章は空文字),"people":[{"name":string,"rel":string(関係、10字以内。例:幼なじみ、宿敵、師匠、妻),"note":string(今の状態、20字以内。死んだ人は「故人」と書く)}](因縁の人物の最新リスト。最大6人。主人公は含めない),"threads":[string](未回収の伏線、各30字以内、最大6つ。プレイヤーには見せない),"dark_delta":number(自由入力の行動の闇の増減。それ以外は0),"choice_dark":[number,number,number](各選択肢の闇の増減。ジェダイの運命モード以外は[0,0,0]),"log_entry":string(年表用、25字以内),"choices":[string,string,string],"dead":boolean,"epitaph":string(死んだ時だけ、人生の総括200字程度。他は空文字)}`}
 
+function fateOrder(){const i=S.chap,d=S.dark|0;
+  if(S.fallen)return d<35?'主人公は闇に落ちているが、選択によって光が戻りつつある。救いの機会を描き、選択肢に光へ戻る道を含める。':'主人公は闇に落ちている。闇の力と代償、過去の自分や師との対立を描く。';
+  if(i<15)return d>=40?'まだ落ちないが、闇の種が育っている。誘惑の気配を強める。':'まだ闇には落ちない。光の道を歩ませつつ、闇の種をまく。';
+  if(d>=65)return 'この章で、過去の選択(過去の重要な選択を具体的に振り返る)が原因となって、主人公は闇に落ちる。resultかnarrationで落ちる瞬間を描き、factionやjobも闇側に変える。';
+  if(d>=40)return 'この章は光と闇の分かれ道。過去の選択が原因の強い誘惑を描き、choicesに、闇へ落ちる決定的な道と、代償を払って光に踏みとどまる道を必ず含める。';
+  return '主人公は光にとどまる。過去の選択が闇の誘惑を呼ぶが、それに抗う姿と払う代償を描く。'}
 function deathAge(){if(!S.deathAge){const L=(SP[S.species]||SP['人間']).life;S.deathAge=Math.round(Math.min(L*(0.85+Math.random()*0.2),130))}return S.deathAge}
 function ageAt(i){return i<=1?5:5+(i-1)*(deathAge()-5)/28}
 function stage(a){const d=a<13?'幼少期':a<20?'10代':`${Math.floor(a/10)*10}代`,f=a<13?(a-5)/8:a<20?(a-13)/7:(a%10)/10;return d+'・'+['起','承','転','結'][Math.max(0,Math.min(3,Math.floor(f*4)))]}
@@ -400,7 +408,8 @@ function profile(){return `主人公:${S.name}(${S.sex}、${S.species})。出身
 現在:${yr(Math.floor(S.year))}、${Math.floor(S.age)}歳、場所:${S.location}、職業:${S.job}、所属:${S.faction||'なし'}、健康${S.health}、資産${S.credits}クレジット、評判${S.reputation}、本人が自覚しているフォース:${S.forceKnown?S.forceShown:"自覚なし"}。
 ${S.chap>=1?`この章:5歳以降の第${Math.min(S.chap,29)}章(全29章)。主人公は約${Math.floor(ageAt(S.chap))}歳、銀河暦${yr(Math.floor(S.birth+ageAt(S.chap)))}。前の章から約${Math.max(0,Math.round(ageAt(S.chap)-S.age))}年後。今は「${stage(ageAt(S.chap))}」。${S.chap>=29?'【この章で必ず主人公の人生を終える(dead=true)】':S.chap>=26?'【人生の締めくくりが近い】':''}`:'この章:誕生'}
 因縁の人物:${(S.people||[]).map(p=>`${p.name}(${p.rel}・${p.note})`).join('、')||'まだいない'}
-${S.mode==='jedi'?`闇の度合い:${S.dark|0}/100(70以上なら闇に落ちる寸前、90以上なら落ちている)\n`:''}未回収の伏線:${(S.threads||[]).join(' / ')||'なし'}
+過去の重要な選択:${(S.decisions||[]).slice(-12).map(d=>`${d.a}歳「${d.t}」${S.mode==='jedi'&&d.d?`(闇${d.d>0?'+':''}${d.d})`:''}`).join(' / ')||'まだない'}
+${S.mode==='jedi'?`闇の度合い:${S.dark|0}/100\n【運命の指示】${fateOrder()}\n`:''}未回収の伏線:${(S.threads||[]).join(' / ')||'なし'}
 これまでの年表:\n${S.log.slice(-25).map(l=>`${yr(l.y)} ${l.a}歳 ${l.t}`).join('\n')||"(誕生前)"}`}
 
 const PROXY_URL='https://restless-credit-3e85galaxy-life.lennonhachi.workers.dev'; // 中継サーバーのURL。空ならAPIキー方式
@@ -469,9 +478,15 @@ function apply(r,action){
   S.montage=String(r.montage||'').slice(0,300);
   if(Array.isArray(r.people))S.people=r.people.slice(0,6).filter(p=>p&&p.name).map(p=>({name:String(p.name).slice(0,20),rel:String(p.rel||'').slice(0,12),note:String(p.note||'').slice(0,30)}));
   if(Array.isArray(r.threads))S.threads=r.threads.slice(0,6).map(t=>String(t).slice(0,60));
-  if(S.mode==='jedi')S.dark=Math.max(0,Math.min(100,(S.dark|0)+(Number(r.dark_delta)||0)));
+  if(action&&action!=='__age5'&&S.freeTurn){const dd=S.mode==='jedi'?Math.max(-15,Math.min(25,Number(r.dark_delta)||0)):0;
+    if(S.mode==='jedi')S.dark=Math.max(0,Math.min(100,(S.dark|0)+dd));
+    (S.decisions=S.decisions||[]).push({a:Math.floor(S.age),t:String(action).slice(0,60),d:dd})}
+  S.freeTurn=false;
+  if(S.mode==='jedi'){if(S.fallTurn)S.fallen=true;if(S.fallen&&(S.dark|0)<20)S.fallen=false}
+  S.fallTurn=false;
   S.narr=r.narration;
   S.choices=Array.isArray(r.choices)?r.choices.slice(0,3).map(c=>String(c).slice(0,80)):[];
+  S.choiceDark=Array.isArray(r.choice_dark)?r.choice_dark.slice(0,3).map(n=>Math.max(-15,Math.min(25,Number(n)||0))):[0,0,0];
   if(r.log_entry)S.log.push({y:Math.floor(S.year),a:Math.floor(S.age),t:String(r.log_entry).slice(0,40)});
   if(r.dead||S.health<=0||S.chap>=30){S.dead=true;S.epitaph=String(r.epitaph||"静かに生涯を閉じた。")}
   save();render();
@@ -506,7 +521,12 @@ function render(){
   $('log').innerHTML=S.log.map(l=>`<li><small>${yr(l.y)}・${l.a}歳</small>${esc(l.t)}</li>`).join('');
   $('log').scrollTop=1e6;
 }
-function act(t){S._lastAction=t;turn(t)}
+function act(t){if(busy)return;
+  if(t!=='__age5'){const k=(S.choices||[]).indexOf(t);
+    if(k>=0){const dd=S.mode==='jedi'&&S.choiceDark?S.choiceDark[k]|0:0;if(S.mode==='jedi')S.dark=Math.max(0,Math.min(100,(S.dark|0)+dd));(S.decisions=S.decisions||[]).push({a:Math.floor(S.age),t:String(t).slice(0,60),d:dd});S.freeTurn=false}
+    else S.freeTurn=true}
+  if(S.mode==='jedi')S.fallTurn=!S.fallen&&S.chap>=15&&(S.dark|0)>=65;
+  S._lastAction=t;save();turn(t)}
 
 function show(){const g=!!S;$('setup').hidden=g;$('game').hidden=!g;$('resetBtn').hidden=!g;if(g)render()}
 function save(){try{localStorage.setItem('galaxyLife',JSON.stringify(S))}catch(e){}saveInfo()}
