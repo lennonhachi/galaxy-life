@@ -138,6 +138,10 @@ label.f input,label.f select{min-height:44px;font-size:16px;border-radius:10px;b
 .end{margin-top:20px;padding:18px;border-radius:12px;background:#0000;border:2px solid var(--acc)}
 .end h3{font-size:22px;margin-bottom:8px}
 aside h3{font-size:18px;margin-bottom:10px}
+.montage{margin:0 0 14px;padding:10px 14px;border-inline-start:3px solid var(--line);color:var(--dim);font-size:15px;line-height:1.7}
+.ppl{list-style:none;margin:0 0 24px;padding:0;display:grid;gap:8px}
+.ppl li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.ppl b{margin-inline-end:8px}.ppl span{font-size:13px;color:var(--acc)}.ppl small{display:block;color:var(--dim);font-size:13px}
 .log{list-style:none;margin:0;padding:0;border-inline-start:3px solid var(--acc);max-height:640px;overflow:auto}
 .log li{padding:6px 0 10px 14px;position:relative}
 .log li::before{content:"";position:absolute;left:-7px;top:13px;width:11px;height:11px;border-radius:50%;background:var(--bg);border:3px solid var(--acc)}
@@ -153,6 +157,7 @@ aside h3{font-size:18px;margin-bottom:10px}
     <div class="story">
       <div class="stage"><div id="scene"></div><div id="portrait"></div></div>
       <div class="chap" id="chap"></div>
+      <p class="montage" id="montage" hidden></p>
       <div id="narr"></div>
       <p class="err" id="gameErr" hidden></p>
       <div class="choices" id="choices"></div>
@@ -167,6 +172,8 @@ aside h3{font-size:18px;margin-bottom:10px}
       </div>
     </div>
     <aside>
+      <h3>因縁の人物</h3>
+      <ul class="ppl" id="people"></ul>
       <h3>人生の年表</h3>
       <ol class="log" id="log"></ol>
       <p class="galnote">年はヤヴィンの戦いを基準にした銀河標準暦(BBY=前、ABY=後)。</p>
@@ -340,7 +347,17 @@ function sys(){return `あなたは「スター・ウォーズ」の銀河の正
 - 正史の出来事(例:32 BBYナブー封鎖、22 BBYクローン大戦開戦、19 BBYオーダー66と帝国成立、0 BBY/ABYヤヴィンの戦い、3 ABYホス、4 ABYエンドア、5 ABYジャクーの戦い、34 ABYスターキラー基地、35 ABYエクセゴル)は正史どおりの年に起こり、主人公はふつうその流れを変えられない。ただし巻き込まれたり、端役として関わったりはする。
 - 物語には必ずその時代の勢力争いを絡める(共和国軍とクローン、分離主義勢力、帝国軍、審問官、反乱同盟、新共和国、ファースト・オーダー、レジスタンス、犯罪組織、マンダロリアン、賞金稼ぎなど、時代に合うもの)。戦争、徴兵、勧誘、占領、検問、密輸、スパイ、脱走、難民、軍需工場などの形で、主人公の暮らしに軍や勢力が入り込んでくる。2〜3章に一度は勢力と直接関わる場面を作り、選択肢の3つのうち1つはたいてい勢力に関わる道(入隊、協力、裏切り、抵抗、逃亡など)にする。勢力に入った後は、任務、昇進、戦闘、仲間の死、組織の命令と良心の板挟みなどを描く。ただし関わらずに生きようとする自由も残し、その場合も情勢が生活に影響する。
 - 主人公はたいてい平凡な人。英雄的な展開は素質と選択と運が揃ったときだけ。正史の有名人物は、自然な場合に限り短く登場してよい。
-- 時間は選択ごとに数か月〜数年進める。子ども時代は早めに進め、重要な局面はゆっくり。年齢に合った選択肢を出す(幼児期は親の行動や小さな選択)。
+- 5歳以降の一生を全部で25章前後で描き、人生全体を起承転結の4部にする。現在の部はプロフィールにある。
+  起(1〜6章):子ども時代から若者へ。生まれた環境、最初の出会い、旅立ちのきっかけ。
+  承(7〜12章):大人になり、仕事・所属・仲間・恋を得て、人生が広がっていく。
+  転(13〜19章):人生が大きくひっくり返る。戦争、裏切り、喪失、正体の発覚、運命の選択など、それまで積み上げたものが揺らぐ。
+  結(20〜25章):晩年。因縁の決着、伏線の回収、残すもの、そして死。25章前後で死か人生の締めくくりを迎える。
+- さらに、3〜4章で1つの小さな物語(エピソード)を作り、その中でも起承転結をつける。エピソードの中では時間をあまり飛ばさず(数日〜1年ほど)、緊張を積み上げて山場で決着させる。エピソードが終わったら、次のエピソードの始まりまで一気に時間を飛ばす(2〜8年ほど、種族の寿命が長ければもっと)。平凡な年月は描かない。
+- 時間を飛ばしたときは、飛ばした年月をmontageに2〜3文で書く(何があったか、誰と出会い誰と別れたか、主人公がどう変わったか)。エピソードの途中ならmontageは空文字か1文でいい。narrationはその瞬間の場面だけを描く。
+- 戦争や事故で早く死ぬこともある。早死にした場合はそこで物語を終えてよい。
+- 年齢に合った選択肢を出す(子どものうちは子どもにできる行動)。
+- 因縁の人物を大切にする。親友、恋人や家族、師匠、宿敵、裏切り者など、主人公と関係の深い架空の人物を少しずつ増やし、何度も再登場させる。再会、裏切り、恩返し、死別、和解などで関係を変化させる。新しい人物ばかり出さず、すでに名前のある人物をできるだけ使う。
+- 伏線を張って回収する。選択の結果がすぐには分からず、何章も後で返ってくるようにする(助けた相手が後で恩を返す、見捨てた相手が敵になる、隠した秘密がばれる、など)。未回収の伏線はthreadsに残し、回収したら消す。毎章、threadsのどれかを動かすか回収する。
 - 種族の寿命を考慮する(人間は70〜90歳前後、ウーキーは数百年など)。健康が0になる、老衰、戦争、事故などで死ぬことがある。描写は過激にしない。
 - フォースの素質(真の値:${S.forceTrue}/100)は主人公本人が気づくまで明かさない。素質が低ければ一生何も起きない。高ければ不思議な出来事や、ジェダイ・シス・帝国の審問官などに見つかる可能性がある(時代に応じて)。気づいた時点でforce_revealed=trueにする。
 - 数値の変化はもっともらしく。credits(クレジット)は実額で増減。healthは0〜100。reputationは-100〜100。
@@ -350,10 +367,14 @@ function sys(){return `あなたは「スター・ウォーズ」の銀河の正
 - 前向きな話ばかりにせず、裏切り、失敗、幸運、笑える出来事、静かな日常なども混ぜて、人生に起伏をつける。
 - choicesは性格がはっきり違う3つの短い行動(各30字以内)。慎重な道・大胆な道・意外な道のように方向をばらし、毎章同じパターンにしない。
 必ず次のJSONだけを返す:
-{"narration":string,"years_passed":number(小数可),"location":string,"job":string,"faction":string(今の所属。なければ「なし」。例:帝国軍 第4歩兵連隊 伍長、反乱同盟の協力者),"delta":{"health":number,"credits":number,"reputation":number},"force_revealed":boolean,"force_level_now":number(本人が今感じている強さ0-100、未覚醒なら0),"scene":"desert|city|forest|ocean|snow|space|swamp|volcano|clouds|plains|ruins のどれか1つ(今いる場所の景色)","moment":{"type":"none|birth|force|battle|faction|history|death|loss|triumph","title":"15字以内の見出し"}(人生の大きな節目だけnone以外にする。目安は4章に1回以下。battle=戦闘や襲撃に巻き込まれる、faction=勢力への入隊・離脱・裏切り、history=正史の大事件に居合わせる、loss=大切な人を失う、triumph=昇進・成功・大きな勝利、force=フォースの覚醒や修行の転機、death=主人公の死),"log_entry":string(年表用、25字以内),"choices":[string,string,string],"dead":boolean,"epitaph":string(死んだ時だけ、人生の総括200字程度。他は空文字)}`}
+{"narration":string,"years_passed":number(小数可),"location":string,"job":string,"faction":string(今の所属。なければ「なし」。例:帝国軍 第4歩兵連隊 伍長、反乱同盟の協力者),"delta":{"health":number,"credits":number,"reputation":number},"force_revealed":boolean,"force_level_now":number(本人が今感じている強さ0-100、未覚醒なら0),"scene":"desert|city|forest|ocean|snow|space|swamp|volcano|clouds|plains|ruins のどれか1つ(今いる場所の景色)","moment":{"type":"none|birth|force|battle|faction|history|death|loss|triumph","title":"15字以内の見出し"}(人生の大きな節目だけnone以外にする。目安は4章に1回以下。battle=戦闘や襲撃に巻き込まれる、faction=勢力への入隊・離脱・裏切り、history=正史の大事件に居合わせる、loss=大切な人を失う、triumph=昇進・成功・大きな勝利、force=フォースの覚醒や修行の転機、death=主人公の死),"montage":string(飛ばした年月のまとめ、2〜3文。誕生の章は空文字),"people":[{"name":string,"rel":string(関係、10字以内。例:幼なじみ、宿敵、師匠、妻),"note":string(今の状態、20字以内。死んだ人は「故人」と書く)}](因縁の人物の最新リスト。最大6人。主人公は含めない),"threads":[string](未回収の伏線、各30字以内、最大4つ。プレイヤーには見せない),"log_entry":string(年表用、25字以内),"choices":[string,string,string],"dead":boolean,"epitaph":string(死んだ時だけ、人生の総括200字程度。他は空文字)}`}
 
+function partOf(n){return n<=6?'起':n<=12?'承':n<=19?'転':'結'}
 function profile(){return `主人公:${S.name}(${S.sex}、${S.species})。出身:${S.world}。家庭:${S.cls}。生年:${yr(S.birth)}。
 現在:${yr(Math.floor(S.year))}、${Math.floor(S.age)}歳、場所:${S.location}、職業:${S.job}、所属:${S.faction||'なし'}、健康${S.health}、資産${S.credits}クレジット、評判${S.reputation}、本人が自覚しているフォース:${S.forceKnown?S.forceShown:"自覚なし"}。
+現在:第${S.chap+1}章を書く。5歳以降で${Math.max(1,S.chap)}章目、今は「${partOf(Math.max(1,S.chap))}」の部。
+因縁の人物:${(S.people||[]).map(p=>`${p.name}(${p.rel}・${p.note})`).join('、')||'まだいない'}
+未回収の伏線:${(S.threads||[]).join(' / ')||'なし'}
 これまでの年表:\n${S.log.slice(-25).map(l=>`${yr(l.y)} ${l.a}歳 ${l.t}`).join('\n')||"(誕生前)"}`}
 
 const PROXY_URL='https://restless-credit-3e85galaxy-life.lennonhachi.workers.dev'; // 中継サーバーのURL。空ならAPIキー方式
@@ -418,6 +439,9 @@ function apply(r,action){
   if(r.force_revealed){S.forceKnown=true}
   if(S.forceKnown)S.forceShown=Math.max(S.forceShown,Math.min(100,Number(r.force_level_now)||0));
   S.scene=SCENES.includes(r.scene)?r.scene:guessScene(S.location);
+  S.montage=String(r.montage||'').slice(0,300);
+  if(Array.isArray(r.people))S.people=r.people.slice(0,6).filter(p=>p&&p.name).map(p=>({name:String(p.name).slice(0,20),rel:String(p.rel||'').slice(0,12),note:String(p.note||'').slice(0,30)}));
+  if(Array.isArray(r.threads))S.threads=r.threads.slice(0,4).map(t=>String(t).slice(0,60));
   S.narr=r.narration;
   S.choices=Array.isArray(r.choices)?r.choices.slice(0,3).map(c=>String(c).slice(0,80)):[];
   if(r.log_entry)S.log.push({y:Math.floor(S.year),a:Math.floor(S.age),t:String(r.log_entry).slice(0,40)});
@@ -440,7 +464,7 @@ function render(){
   $('who').innerHTML=`<strong>${esc(S.name)}</strong><span>${esc(S.species)}・${esc(S.sex)}</span><span>${esc(S.world)}生まれ(${yr(S.birth)})</span><span>家庭:${esc(S.cls)}</span>`;
   $('hud').innerHTML=stat('銀河暦',yr(Math.floor(S.year)))+stat('年齢',Math.floor(S.age)+'歳')+stat('健康',S.health,S.health)+stat('資産',S.credits.toLocaleString()+' cr')+stat('評判',S.reputation,(S.reputation+100)/2)+stat('現在地',esc(S.location))+stat('職業',esc(S.job))+stat('所属',esc(S.faction||'なし'))+(S.forceKnown?stat('フォース',S.forceShown,S.forceShown,'force'):stat('フォース','???'));
   $('scene').innerHTML=sceneSVG(S.scene||guessScene(S.location),S.chap);$('portrait').innerHTML=portraitSVG(S);
-  $('chap').textContent=S.chap?`第${S.chap}章 ・ ${yr(Math.floor(S.year))}`:'';
+  $('chap').textContent=S.chap?`第${S.chap}章 ・ ${S.chap>1?partOf(S.chap-1)+' ・ ':''}${yr(Math.floor(S.year))}`:'';
   $('narr').className='';$('narr').textContent=S.narr;
   const c=$('choices');c.innerHTML='';
   if(!S.dead&&S.age<5){const b=document.createElement('button');b.className='go';b.textContent='5歳になる';b.onclick=()=>act('__age5');c.append(b);$('freeForm').hidden=true}
@@ -448,6 +472,8 @@ function render(){
   else $('freeForm').hidden=true;
   $('end').hidden=!S.dead;$('epitaph').textContent=S.dead?`${S.name}、享年${Math.floor(S.age)}(${yr(Math.floor(S.year))})。\n${S.epitaph}`:'';
   $('epitaph').style.whiteSpace='pre-wrap';
+  const mo=$('montage');mo.textContent=S.montage||'';mo.hidden=!S.montage;
+  $('people').innerHTML=(S.people||[]).length?(S.people||[]).map(p=>`<li><b>${esc(p.name)}</b><span>${esc(p.rel)}</span><small>${esc(p.note)}</small></li>`).join(''):'<li><small>まだ深い縁はない</small></li>';
   $('log').innerHTML=S.log.map(l=>`<li><small>${yr(l.y)}・${l.a}歳</small>${esc(l.t)}</li>`).join('');
   $('log').scrollTop=1e6;
 }
