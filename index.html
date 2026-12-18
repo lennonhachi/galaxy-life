@@ -147,6 +147,9 @@ label.f input,label.f select{min-height:44px;font-size:16px;border-radius:10px;b
 .end{margin-top:20px;padding:18px;border-radius:12px;background:#0000;border:2px solid var(--acc)}
 .end h3{font-size:22px;margin-bottom:8px}
 aside h3{font-size:18px;margin-bottom:10px}
+.result{margin:0 0 14px;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--acc) 12%,transparent);border:1px solid color-mix(in srgb,var(--acc) 40%,transparent)}
+.result small{display:block;color:var(--acc);font-size:13px;font-weight:700;margin-bottom:4px}.result p{margin:0;font-size:16px;line-height:1.7}
+.montage::before{content:'時の流れ';display:block;font-size:12px;font-weight:700;margin-bottom:2px}
 .montage{margin:0 0 14px;padding:10px 14px;border-inline-start:3px solid var(--line);color:var(--dim);font-size:15px;line-height:1.7}
 .ppl{list-style:none;margin:0 0 24px;padding:0;display:grid;gap:8px}
 .ppl li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
@@ -166,6 +169,7 @@ aside h3{font-size:18px;margin-bottom:10px}
     <div class="story">
       <div class="stage"><div id="scene"></div><div id="portrait"></div></div>
       <div class="chap" id="chap"></div>
+      <div class="result" id="result" hidden><small id="resultAct"></small><p id="resultTxt"></p></div>
       <p class="montage" id="montage" hidden></p>
       <div id="narr"></div>
       <p class="err" id="gameErr" hidden></p>
@@ -362,7 +366,10 @@ function sys(){return `あなたは「スター・ウォーズ」の銀河の正
 - 5歳以降の一生を全29章で、子ども時代から晩年まで満遍なく描く。各章の主人公の年齢と銀河暦はゲーム側で決めてあり、プロフィールに書いてある。その年齢・年に合わせて書く(years_passedは無視される)。
 - 1つの章で1つの山場を描き切り、同じ状況を次の章に引き延ばさない。前の章の続きは、時間が飛んだ後の結果としてmontageで片づけ、narrationは新しい場面から始める。子ども時代も長居せず、テンポよく進める。
 - 起承転結は年代ごと(幼少期、10代、20代、30代…)につける。プロフィールにある今の年代と、その中の位置に合わせる。起=その年代の新しい始まり、承=広がりと深まり、転=大きな危機やどんでん返し、結=その年代の決着と次の年代への橋渡し。
-- montageには、前の章から今までの年月に何があったか(前の選択の結果、出会いと別れ、主人公の変化、立場の出世)を2〜3文で書く。
+- 各章の文章は3つに分けて書く。画面ではこの順に表示される。
+  1. result:前の章でプレイヤーが選んだ行動の直接の結果を1〜3文で。選んだ行動がどうなったか(成功・失敗・代償・意外な展開)をはっきり描き、「あの選択が」と実感できるようにする。誕生の章と5歳の章は空文字。
+  2. montage:今回の展開のベースになる話を2〜3文で。前の章から今までの年月に何があったか(出会いと別れ、主人公の変化、立場の出世)と、今どんな状況にいるか。
+  3. narration:今回の選択を迫られる場面。下の文字数で、決断の直前の緊張した瞬間を描き、プレイヤーが何を選ばなければならないかが分かるところで止める。
 - 主人公は第29章より前には死なない(重傷、捕虜、失脚などはあり)。第29章で必ず死か人生の締めくくりを迎え、dead=trueにする。
 - 年齢に合った選択肢を出す(子どものうちは子どもにできる行動)。
 - 因縁の人物を大切にする。親友、恋人や家族、師匠、宿敵、裏切り者など、主人公と関係の深い架空の人物を少しずつ増やし、何度も再登場させる。再会、裏切り、恩返し、死別、和解などで関係を変化させる。新しい人物ばかり出さず、すでに名前のある人物をできるだけ使う。
@@ -370,7 +377,7 @@ function sys(){return `あなたは「スター・ウォーズ」の銀河の正
 - 種族の寿命を考慮する(人間は70〜90歳前後、ウーキーは数百年など)。健康が0になる、老衰、戦争、事故などで死ぬことがある。描写は過激にしない。
 - フォースの素質(真の値:${S.forceTrue}/100)は主人公本人が気づくまで明かさない。素質が低ければ一生何も起きない。高ければ不思議な出来事や、ジェダイ・シス・帝国の審問官などに見つかる可能性がある(時代に応じて)。気づいた時点でforce_revealed=trueにする。
 - 数値の変化はもっともらしく。credits(クレジット)は実額で増減。healthは0〜100。reputationは-100〜100。
-- narrationは120〜200字の短い場面にする。あらすじや説明ではなく、その瞬間の一場面を切り取る。毎章、必ず具体的な出来事(誰かが来る、何かが壊れる、思わぬ知らせ、危険、誘惑、発見など)を1つ起こし、緊張か変化を作る。
+- narrationは120〜200字の短い場面にする(resultやmontageの内容は繰り返さない)。あらすじや説明ではなく、その瞬間の一場面を切り取る。毎章、必ず具体的な出来事(誰かが来る、何かが壊れる、思わぬ知らせ、危険、誘惑、発見など)を1つ起こし、緊張か変化を作る。
 - 地の文は短い文を中心に、テンポよく。登場人物の台詞を「」で1〜2個入れ、名前のある人物を出す。匂い・音・光などの感覚描写は1つだけでいい。
 - 毎章、書き出しの形を変える(台詞から、音から、時間の経過から、など)。「〜だった。」「〜した。」の繰り返しや、前の章と同じ言い回しは避ける。プレイヤーの直前の行動の結果は、場面の中で自然に分かるようにする。
 - 前向きな話ばかりにせず、裏切り、失敗、幸運、笑える出来事、静かな日常なども混ぜて、人生に起伏をつける。
@@ -384,7 +391,7 @@ ${S.mode==='jedi'?`【ジェダイの運命モード:このルールを最優先
 - 闇に落ちるかどうかは、闇の度合い(dark)とプレイヤーの選択で決まる。誘惑に抗えば光にとどまれるが、代償を払う。落ちた場合も、シスの弟子、審問官、独自の闇の道など、ドラマチックに描く。落ちた後に光へ戻る救いの道を示してもよい。
 - dark_deltaで闇の度合いを毎章-10〜+20の範囲で増減させる。怒り、執着、掟破り、恐れからの行動で増え、無私の行動や手放す選択で減る。現在の値はプロフィールにある。
 `:''}必ず次のJSONだけを返す:
-{"narration":string,"years_passed":number(小数可),"location":string,"job":string,"faction":string(今の所属。なければ「なし」。例:帝国軍 第4歩兵連隊 伍長、反乱同盟の協力者),"delta":{"health":number,"credits":number,"reputation":number},"force_revealed":boolean,"force_level_now":number(本人が今感じている強さ0-100、未覚醒なら0),"scene":"desert|city|forest|ocean|snow|space|swamp|volcano|clouds|plains|ruins のどれか1つ(今いる場所の景色)","moment":{"type":"none|birth|force|battle|faction|history|death|loss|triumph","title":"15字以内の見出し"}(人生の大きな節目だけnone以外にする。目安は4章に1回以下。battle=戦闘や襲撃に巻き込まれる、faction=勢力への入隊・離脱・裏切り、history=正史の大事件に居合わせる、loss=大切な人を失う、triumph=昇進・成功・大きな勝利、force=フォースの覚醒や修行の転機、death=主人公の死),"montage":string(飛ばした年月のまとめ、2〜3文。誕生の章は空文字),"people":[{"name":string,"rel":string(関係、10字以内。例:幼なじみ、宿敵、師匠、妻),"note":string(今の状態、20字以内。死んだ人は「故人」と書く)}](因縁の人物の最新リスト。最大6人。主人公は含めない),"threads":[string](未回収の伏線、各30字以内、最大6つ。プレイヤーには見せない),"dark_delta":number(闇の度合いの増減。ジェダイの運命モード以外は0),"log_entry":string(年表用、25字以内),"choices":[string,string,string],"dead":boolean,"epitaph":string(死んだ時だけ、人生の総括200字程度。他は空文字)}`}
+{"narration":string,"years_passed":number(小数可),"location":string,"job":string,"faction":string(今の所属。なければ「なし」。例:帝国軍 第4歩兵連隊 伍長、反乱同盟の協力者),"delta":{"health":number,"credits":number,"reputation":number},"force_revealed":boolean,"force_level_now":number(本人が今感じている強さ0-100、未覚醒なら0),"scene":"desert|city|forest|ocean|snow|space|swamp|volcano|clouds|plains|ruins のどれか1つ(今いる場所の景色)","moment":{"type":"none|birth|force|battle|faction|history|death|loss|triumph","title":"15字以内の見出し"}(人生の大きな節目だけnone以外にする。目安は4章に1回以下。battle=戦闘や襲撃に巻き込まれる、faction=勢力への入隊・離脱・裏切り、history=正史の大事件に居合わせる、loss=大切な人を失う、triumph=昇進・成功・大きな勝利、force=フォースの覚醒や修行の転機、death=主人公の死),"result":string(前の選択の直接の結果、1〜3文。誕生と5歳の章は空文字),"montage":string(今回の展開のベース、2〜3文。誕生の章は空文字),"people":[{"name":string,"rel":string(関係、10字以内。例:幼なじみ、宿敵、師匠、妻),"note":string(今の状態、20字以内。死んだ人は「故人」と書く)}](因縁の人物の最新リスト。最大6人。主人公は含めない),"threads":[string](未回収の伏線、各30字以内、最大6つ。プレイヤーには見せない),"dark_delta":number(闇の度合いの増減。ジェダイの運命モード以外は0),"log_entry":string(年表用、25字以内),"choices":[string,string,string],"dead":boolean,"epitaph":string(死んだ時だけ、人生の総括200字程度。他は空文字)}`}
 
 function deathAge(){if(!S.deathAge){const L=(SP[S.species]||SP['人間']).life;S.deathAge=Math.round(Math.min(L*(0.85+Math.random()*0.2),130))}return S.deathAge}
 function ageAt(i){return i<=1?5:5+(i-1)*(deathAge()-5)/28}
@@ -458,6 +465,7 @@ function apply(r,action){
   if(r.force_revealed){S.forceKnown=true}
   if(S.forceKnown)S.forceShown=Math.max(S.forceShown,Math.min(100,Number(r.force_level_now)||0));
   S.scene=SCENES.includes(r.scene)?r.scene:guessScene(S.location);
+  S.result=action&&action!=='__age5'?String(r.result||'').slice(0,300):'';S.lastAction=action&&action!=='__age5'?String(action).slice(0,80):'';
   S.montage=String(r.montage||'').slice(0,300);
   if(Array.isArray(r.people))S.people=r.people.slice(0,6).filter(p=>p&&p.name).map(p=>({name:String(p.name).slice(0,20),rel:String(p.rel||'').slice(0,12),note:String(p.note||'').slice(0,30)}));
   if(Array.isArray(r.threads))S.threads=r.threads.slice(0,6).map(t=>String(t).slice(0,60));
@@ -492,6 +500,7 @@ function render(){
   else $('freeForm').hidden=true;
   $('end').hidden=!S.dead;$('epitaph').textContent=S.dead?`${S.name}、享年${Math.floor(S.age)}(${yr(Math.floor(S.year))})。\n${S.epitaph}`:'';
   $('epitaph').style.whiteSpace='pre-wrap';
+  $('result').hidden=!S.result;$('resultAct').textContent=S.lastAction?`あなたの選択:${S.lastAction}`:'あなたの選択の結果';$('resultTxt').textContent=S.result||'';
   const mo=$('montage');mo.textContent=S.montage||'';mo.hidden=!S.montage;
   $('people').innerHTML=(S.people||[]).length?(S.people||[]).map(p=>`<li><b>${esc(p.name)}</b><span>${esc(p.rel)}</span><small>${esc(p.note)}</small></li>`).join(''):'<li><small>まだ深い縁はない</small></li>';
   $('log').innerHTML=S.log.map(l=>`<li><small>${yr(l.y)}・${l.a}歳</small>${esc(l.t)}</li>`).join('');
