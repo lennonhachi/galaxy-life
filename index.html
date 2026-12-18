@@ -401,6 +401,10 @@ function fateOrder(){const i=S.chap,d=S.dark|0;
   if(d>=65)return 'この章で、過去の選択(過去の重要な選択を具体的に振り返る)が原因となって、主人公は闇に落ちる。resultかnarrationで落ちる瞬間を描き、factionやjobも闇側に変える。';
   if(d>=40)return 'この章は光と闇の分かれ道。過去の選択が原因の強い誘惑を描き、choicesに、闇へ落ちる決定的な道と、代償を払って光に踏みとどまる道を必ず含める。';
   return '主人公は光にとどまる。過去の選択が闇の誘惑を呼ぶが、それに抗う姿と払う代償を描く。'}
+const EVENTS=["新しい任務や仕事の命令","思いがけない来訪者","大切な人の危機","裏切りの発覚","正史の大事件との遭遇","恋や強い絆の芽生え","師や上の者との対立","宿敵との対決","陰謀の気配","禁じられた知識や力との出会い","故郷や家族からの知らせ","仲間の死や別れ","昇進や名誉の機会","見知らぬ星での事件","過去の選択のつけが回ってくる","正史の有名人物との出会い"];
+function pickEvent(){let e;do{e=pick(EVENTS)}while(e===S.lastEvent&&EVENTS.length>1);S.lastEvent=e;return e}
+function grams(t){t=String(t||'').replace(/[ぁ-ん\s「」『』、。!！?？…ー・\d]/g,'');const g=new Set();for(let i=0;i<t.length-1;i++)g.add(t.slice(i,i+2));['ジェ','ェダ','ダイ','フォ','ォー','ース'].forEach(x=>g.delete(x));return g}
+function tooSimilar(a,b){if(!a||!b)return false;const strip=t=>{t=String(t);[S.name,...(S.people||[]).map(p=>p.name)].filter(Boolean).forEach(n=>{t=t.split(n).join('')});return t};const A=grams(strip(a)),B=grams(strip(b));if(A.size<8)return false;let n=0;A.forEach(x=>{if(B.has(x))n++});return n>=4&&n/A.size>0.1}
 function deathAge(){if(!S.deathAge){const L=(SP[S.species]||SP['人間']).life;S.deathAge=Math.round(Math.min(L*(0.85+Math.random()*0.2),130))}return S.deathAge}
 function ageAt(i){return i<=1?5:5+(i-1)*(deathAge()-5)/28}
 function stage(a){const d=a<13?'幼少期':a<20?'10代':`${Math.floor(a/10)*10}代`,f=a<13?(a-5)/8:a<20?(a-13)/7:(a%10)/10;return d+'・'+['起','承','転','結'][Math.max(0,Math.min(3,Math.floor(f*4)))]}
@@ -449,10 +453,15 @@ async function turn(action){
   $('gameErr').hidden=true;$('choices').innerHTML='';$('freeForm').hidden=true;
   $('narr').className='wait dots';const base=S.chap?'時が流れていく':'産声が上がる';$('narr').textContent=base;const t0=Date.now();const tick=setInterval(()=>{const n=Math.floor((Date.now()-t0)/1000);if(n>=8)$('narr').textContent=base+`(${n}秒)`},1000);
   if(!KEY&&!PROXY_URL){busy=false;err('先にGemini APIキーを設定してね(右上の「APIキー」)。');return}
-  const last=S.narr?`\n直前の場面:${S.narr}`:'';
-  const msg=`${profile()}${last}\n\n${action==null?"主人公が生まれる場面から始めて。生まれた時代と場所の空気、家族を描く。years_passedは0、choicesは空配列でよい。":action==="__age5"?"5歳になるまで時間を進める。years_passedは5。0〜5歳の幼少期に起きたことを短く振り返り、5歳の主人公の今の場面を描く。choicesは5歳の子どもが取れる行動にする。":"プレイヤーの行動:"+action}`;
+  const newTurn=action&&action!=='__age5';
+  const ev=newTurn?pickEvent():'';
+  const last=S.narr?(newTurn?`\n\n【前の章の場面(すでに終わった過去)】\n${S.narr}\n※この場面はresultで決着させるためだけに使う。montageとnarrationでは、この場面の状況・場所・出来事の続きを一切書かない。`:`\n直前の場面:${S.narr}`):'';
+  const seedTxt=newTurn?`\n\n【この章のnarrationで起こす新しい出来事】「${ev}」。前の章とは無関係の新しい出来事として、前の章とは違う場所・違う状況から描く。前の章の登場人物を出す場合は、別の用件・別の事件として出す。`:'';
+  const msg=`${profile()}${last}\n\n${action==null?"主人公が生まれる場面から始めて。生まれた時代と場所の空気、家族を描く。years_passedは0、choicesは空配列でよい。":action==="__age5"?"5歳になるまで時間を進める。years_passedは5。0〜5歳の幼少期に起きたことを短く振り返り、5歳の主人公の今の場面を描く。choicesは5歳の子どもが取れる行動にする。":"プレイヤーが前の章で選んだ行動:"+action+"\n→この行動の結果をresultで決着させ、時間を進め、新しい章を書く。"}${seedTxt}`;
   try{
-    const r=await gemini(sys()+"\n\n"+msg);
+    const P0=sys()+"\n\n"+msg;let P=P0;
+    let r=await gemini(P);
+    if(newTurn&&r&&typeof r.narration==='string'&&tooSimilar(r.narration,S.narr)){P=P0+"\n\n【書き直し】前回の出力は、narrationが前の章の場面の続きになっていた。前の章の場面は完全に終わっている。narrationを「"+ev+"」という全く別の出来事として、別の場所から書き直す。";r=await gemini(P)}
     clearInterval(tick);apply(r,action);
   }catch(e){clearInterval(tick);
     err(e?.status==='timeout'?'時間がかかりすぎて止まった。電波のいい場所で「もう一度試す」を押してね。':e?.status==='net'?'通信できなかった。電波を確認して「もう一度試す」を押してね。':e?.status===429?'無料枠の回数制限に当たったみたい。少し待つか、別のモデルを選んでもう一度試してね。':e?.status===400||e?.status===403?(PROXY_URL?'サーバー側でエラーが起きた。少し待ってもう一度試してね。':'APIキーかモデルに問題があるみたい。「APIキー」から設定を確認してね。'):'物語の生成に失敗した。もう一度試してね。');
