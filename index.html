@@ -352,11 +352,12 @@ function profile(){return `主人公:${S.name}(${S.sex}、${S.species})。出身
 現在:${yr(Math.floor(S.year))}、${Math.floor(S.age)}歳、場所:${S.location}、職業:${S.job}、所属:${S.faction||'なし'}、健康${S.health}、資産${S.credits}クレジット、評判${S.reputation}、本人が自覚しているフォース:${S.forceKnown?S.forceShown:"自覚なし"}。
 これまでの年表:\n${S.log.slice(-25).map(l=>`${yr(l.y)} ${l.a}歳 ${l.t}`).join('\n')||"(誕生前)"}`}
 
+const PROXY_URL='https://restless-credit-3e85galaxy-life.lennonhachi.workers.dev'; // 中継サーバーのURL。空ならAPIキー方式
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
 let KEY=LS('galaxyLifeKey')||'';let MODEL=LS('galaxyLifeModel')||'gemini-3.5-flash';
 const API='https://generativelanguage.googleapis.com/v1beta/';
 async function gemini(text){
-  const res=await fetch(API+'models/'+encodeURIComponent(MODEL)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':KEY},
+  const res=PROXY_URL?await fetch(PROXY_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text})}):await fetch(API+'models/'+encodeURIComponent(MODEL)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':KEY},
     body:JSON.stringify({contents:[{role:'user',parts:[{text}]}],generationConfig:{responseMimeType:'application/json',temperature:1}})});
   if(!res.ok){const e=new Error('http');e.status=res.status;try{e.detail=(await res.json())?.error?.message}catch(_){};throw e}
   const j=await res.json();
@@ -384,14 +385,14 @@ async function turn(action){
   if(busy||S.dead)return;busy=true;
   $('gameErr').hidden=true;$('choices').innerHTML='';$('freeForm').hidden=true;
   $('narr').className='wait dots';$('narr').textContent=S.chap?'時が流れていく':'産声が上がる';
-  if(!KEY){busy=false;err('先にGemini APIキーを設定してね(右上の「APIキー」)。');return}
+  if(!KEY&&!PROXY_URL){busy=false;err('先にGemini APIキーを設定してね(右上の「APIキー」)。');return}
   const last=S.narr?`\n直前の場面:${S.narr}`:'';
   const msg=`${profile()}${last}\n\n${action==null?"主人公が生まれる場面から始めて。生まれた時代と場所の空気、家族を描く。years_passedは0、choicesは空配列でよい。":action==="__age5"?"5歳になるまで時間を進める。years_passedは5。0〜5歳の幼少期に起きたことを短く振り返り、5歳の主人公の今の場面を描く。choicesは5歳の子どもが取れる行動にする。":"プレイヤーの行動:"+action}`;
   try{
     const r=await gemini(sys()+"\n\n"+msg);
     apply(r,action);
   }catch(e){
-    err(e?.status===429?'無料枠の回数制限に当たったみたい。少し待つか、別のモデルを選んでもう一度試してね。':e?.status===400||e?.status===403?'APIキーかモデルに問題があるみたい。「APIキー」から設定を確認してね。':'物語の生成に失敗した。もう一度試してね。');
+    err(e?.status===429?'無料枠の回数制限に当たったみたい。少し待つか、別のモデルを選んでもう一度試してね。':e?.status===400||e?.status===403?(PROXY_URL?'サーバー側でエラーが起きた。少し待ってもう一度試してね。':'APIキーかモデルに問題があるみたい。「APIキー」から設定を確認してね。'):'物語の生成に失敗した。もう一度試してね。');
   }
   busy=false;
 }
@@ -472,7 +473,7 @@ $('impIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)
     if(S&&!S.dead&&S.name!==st.name){$('saveInfo').textContent=`今の人生(${S.name})は上書きされる。もう一度読み込むと確定。`;if(!window._impOk){window._impOk=1;setTimeout(()=>window._impOk=0,6000);return}}
     window._impOk=0;S=st;save();show();if(!S.narr&&!S.dead)turn(null)}
   catch(_){$('saveInfo').textContent='このファイルは読み込めなかった。書き出したセーブファイルを選んでね。'}};
-if(KEY)loadModels();
+if(PROXY_URL){$('keybox').hidden=true;$('keyBtn').hidden=true}else if(KEY)loadModels();
 start({});
 }
 </script>
