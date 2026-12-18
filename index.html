@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>銀河の一生</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2e7d3,#130d0b);--panel:light-dark(#fbf4e7,#1f1613);--line:light-dark(#d9c5a5,#3a2a22);--ink:light-dark(#241811,#efdcbd);--dim:light-dark(#6b5546,#a89077);--acc:#ff6a3d;--force:light-dark(#127c85,#62d3db);--bad:light-dark(#b3261e,#ff7a6e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:10px 16px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.top{background:radial-gradient(ellipse at 78% 120%,#ff8a3d 0,#c8452a 18%,#5a1d17 42%,#130d0b 75%);color:#f6e4c6;position:relative;overflow:hidden}
+header.top .wrap{display:flex;align-items:end;justify-content:space-between;gap:16px;padding-block:28px 22px;position:relative;z-index:1}
+header.top h1{font-family:Orbitron,sans-serif;font-weight:800;font-size:clamp(28px,5vw,48px);letter-spacing:.02em}
+header.top p{margin:6px 0 0;color:#e9cfa8;max-width:46ch}
+.suns{position:absolute;right:6%;bottom:-30px;display:flex;gap:18px;opacity:.9}
+.suns i{display:block;width:70px;height:70px;border-radius:50%;background:#ffd59a;box-shadow:0 0 60px 20px #ff8a3d}
+.suns i+i{width:44px;height:44px;margin-top:30px;background:#ffb070}
+.top .reset{background:#0000;border-color:#e9cfa866;color:#f6e4c6;font-size:14px}
+</style>
+<header class="top">
+  <div class="suns" aria-hidden="true"><i></i><i></i></div>
+  <div class="wrap">
+    <div>
+      <h1>銀河の一生</h1>
+      <p>遠い銀河の歴史の中に生まれ、ひとつの人生を最後まで生きる。物語は毎回AIが書く。</p>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="reset" id="keyBtn">APIキー</button><button class="reset" id="resetBtn" hidden>新しい人生</button></div>
+  </div>
+</header>
+
+<style>
+#setup{padding-block:0 48px}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.mode{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+.mode h2{font-size:26px;margin-bottom:6px}
+.mode p{color:var(--dim);margin:0 0 16px}
+.mode.fate{background:linear-gradient(160deg,#3a1610,#130d0b);color:#f6e4c6;border-color:#5a2a1f}
+.mode.fate p{color:#d8b892}
+.go{background:var(--acc);border-color:var(--acc);color:#1a0c07;font-weight:900;width:100%;font-size:17px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px 14px;margin-bottom:18px}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--dim)}
+label.f input,label.f select{min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px 10px;color:var(--ink)}
+.note{font-size:13px;color:var(--dim);margin-top:12px}
+.err{color:var(--bad);font-weight:700}
+.keybox{margin-bottom:16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px}
+.keybox h2{font-size:22px;margin-bottom:6px}.keybox p{margin:0 0 12px;color:var(--dim)}.keybox a{color:var(--acc)}
+.keyrow{display:flex;gap:8px;flex-wrap:wrap}.keyrow input{flex:1 1 240px;min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px 12px}
+.keyrow button{background:var(--acc);border-color:var(--acc);color:#1a0c07;font-weight:700}
+.saverow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-4px 0 16px;font-size:14px;color:var(--dim)}.saverow span{flex:1 1 220px}
+.btnlike{display:inline-flex;align-items:center;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:10px 16px;cursor:pointer;color:var(--ink)}
+.keybox.ok{padding:12px 18px}.keybox.ok p,.keybox.ok .keyrow,.keybox.ok h2{display:none}
+</style>
+<section class="wrap" style="padding-top:20px">
+  <div class="keybox" id="keybox">
+    <h2>Gemini APIキー</h2>
+    <p>物語はGoogleのGeminiが書く。<a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>で無料のAPIキーを作って貼り付けてね。キーはこのパソコンのこのブラウザの中だけに保存される。</p>
+    <div class="keyrow">
+      <input id="keyIn" type="password" placeholder="AIza..." autocomplete="off" spellcheck="false">
+      <button id="keySave">保存して接続</button>
+    </div>
+    <label class="f" style="margin-top:12px">使うモデル<select id="modelSel"><option value="gemini-3.5-flash">gemini-3.5-flash</option></select></label>
+    <p class="note" id="keyMsg"></p>
+  </div>
+  <div class="saverow">
+    <span id="saveInfo">進行は自動でこのブラウザに保存される。</span>
+    <button id="expBtn">セーブを書き出す</button>
+    <label class="btnlike" for="impIn">セーブを読み込む</label><input id="impIn" type="file" accept=".json,application/json" hidden>
+  </div>
+</section>
+<section id="setup" class="wrap">
+  <div class="modes">
+    <div class="mode">
+      <h2>自分で選んで生まれる</h2>
+      <p>どの項目も「ランダム」にすれば、そこだけ運命に任せられる。</p>
+      <div class="fields">
+        <label class="f">名前<input id="fName" placeholder="空欄ならランダム" maxlength="30"></label>
+        <label class="f">性別<select id="fSex"><option value="">ランダム</option><option>男性</option><option>女性</option><option>その他・定めない</option></select></label>
+        <label class="f">種族<select id="fSpecies"></select></label>
+        <label class="f">出身星<select id="fWorld"></select></label>
+        <label class="f">生まれる時代<select id="fEra"></select></label>
+        <label class="f">家庭の暮らし向き<select id="fClass"><option value="">ランダム</option><option>極貧</option><option>貧しい</option><option>ふつう</option><option>裕福</option><option>名家・権力者の家</option></select></label>
+        <label class="f">フォースの素質<select id="fForce"><option value="">ランダム(本人も知らない)</option><option value="0">なし</option><option value="25">わずか</option><option value="60">強い</option><option value="90">非常に強い</option></select></label>
+      </div>
+      <button class="go" id="chooseBtn">この条件で生まれる</button>
+    </div>
+    <div class="mode fate">
+      <h2>運命に任せる</h2>
+      <p>種族も星も時代も家庭も、フォースの素質も、すべて偶然で決まる。ほとんどの人はジェダイでも英雄でもない。生まれてみるまで何もわからない、いちばんリアルな人生。</p>
+      <button class="go" id="fateBtn">生まれる</button>
+    </div>
+  </div>
+  <p class="note" id="setupMsg"></p>
+</section>
+
+<style>
+#game{padding-block:20px 48px}
+.hud{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px;margin-bottom:18px}
+.st{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.st b{display:block;font-family:Orbitron,"Zen Kaku Gothic New",sans-serif;font-size:22px;line-height:1.2}
+.st span{font-size:13px;color:var(--dim)}
+.st .bar{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+.st .bar i{display:block;height:100%;background:var(--acc)}
+.st.force b{color:var(--force)}.st.force .bar i{background:var(--force)}
+.who{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--dim);font-size:14px;margin-bottom:14px}
+.who strong{color:var(--ink);font-size:22px;font-weight:900}
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
+@media(min-width:900px){.cols{grid-template-columns:minmax(0,1fr) 340px}}
+.story{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;min-height:280px}
+.stage{position:relative;margin:-22px -22px 18px;border-radius:15px 15px 0 0;overflow:hidden;height:clamp(170px,26vw,240px);background:#0003}
+#scene svg{width:100%;height:100%;display:block}
+#portrait{position:absolute;left:14px;bottom:12px;width:clamp(84px,14vw,112px);aspect-ratio:120/140;border-radius:14px;overflow:hidden;border:3px solid var(--panel);box-shadow:0 6px 20px #0006;background:#1a1210}
+#portrait svg{display:block;width:100%;height:100%}
+.chap{font-family:Orbitron,"Zen Kaku Gothic New",sans-serif;color:var(--acc);font-size:14px;margin-bottom:8px}
+#narr{white-space:pre-wrap;font-size:17px;line-height:1.9}
+#narr.wait{color:var(--dim)}
+.choices{display:grid;gap:10px;margin-top:20px}
+.choices button{text-align:start;font-size:16px;background:var(--bg)}
+.choices button:hover{border-color:var(--acc)}
+.free{display:flex;gap:8px;margin-top:12px}
+.free input{flex:1;min-height:44px;font-size:16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:8px 12px}
+.free button{background:var(--acc);border-color:var(--acc);color:#1a0c07;font-weight:700}
+.end{margin-top:20px;padding:18px;border-radius:12px;background:#0000;border:2px solid var(--acc)}
+.end h3{font-size:22px;margin-bottom:8px}
+aside h3{font-size:18px;margin-bottom:10px}
+.log{list-style:none;margin:0;padding:0;border-inline-start:3px solid var(--acc);max-height:640px;overflow:auto}
+.log li{padding:6px 0 10px 14px;position:relative}
+.log li::before{content:"";position:absolute;left:-7px;top:13px;width:11px;height:11px;border-radius:50%;background:var(--bg);border:3px solid var(--acc)}
+.log small{display:block;color:var(--dim);font-size:13px}
+.galnote{font-size:13px;color:var(--dim);margin-top:16px}
+.dots::after{content:"";animation:d 1.2s steps(4) infinite}
+@keyframes d{0%{content:""}25%{content:"・"}50%{content:"・・"}75%{content:"・・・"}}
+</style>
+<section id="game" class="wrap" hidden>
+  <div class="who" id="who"></div>
+  <div class="hud" id="hud"></div>
+  <div class="cols">
+    <div class="story">
+      <div class="stage"><div id="scene"></div><div id="portrait"></div></div>
+      <div class="chap" id="chap"></div>
+      <div id="narr"></div>
+      <p class="err" id="gameErr" hidden></p>
+      <div class="choices" id="choices"></div>
+      <form class="free" id="freeForm">
+        <input id="freeIn" placeholder="自由に行動を書く(例:密輸船に乗せてもらう)" maxlength="200" autocomplete="off">
+        <button>行動する</button>
+      </form>
+      <div class="end" id="end" hidden>
+        <h3>この人生の終わり</h3>
+        <div id="epitaph"></div>
+        <button class="go" id="againBtn" style="margin-top:14px">次の人生へ</button>
+      </div>
+    </div>
+    <aside>
+      <h3>人生の年表</h3>
+      <ol class="log" id="log"></ol>
+      <p class="galnote">年はヤヴィンの戦いを基準にした銀河標準暦(BBY=前、ABY=後)。</p>
+    </aside>
+  </div>
+</section>
+
+<style>
+#fx{position:fixed;inset:0;z-index:50;display:grid;place-items:center;opacity:0;transition:opacity .4s;cursor:pointer}
+#fx.on{opacity:1}
+#fx canvas{position:absolute;inset:0;width:100%;height:100%}
+.fxtxt{position:relative;text-align:center;color:#f6e4c6;padding:16px;max-width:90vw}
+#fxT{font-size:clamp(30px,7vw,64px);font-weight:900;line-height:1.15;animation:fxin 1.1s ease both}
+#fxS{font-family:Orbitron,"Zen Kaku Gothic New",sans-serif;margin-top:12px;color:#d8b892;animation:fxin 1.1s .4s ease both}
+#fx.force #fxT{color:#bff4f7;text-shadow:0 0 24px #62d3db}
+#fx.battle .fxtxt{animation:shake .35s 4}
+#fx.triumph #fxT{color:#ffe1a0;text-shadow:0 0 30px #ffb02e}
+#fx.death #fxT{animation-duration:2.6s;font-weight:400}
+.fxskip{position:absolute;bottom:20px;font-size:13px;color:#ffffff88}
+@keyframes fxin{from{opacity:0;transform:scale(.94);letter-spacing:.25em}to{opacity:1;transform:none}}
+@keyframes shake{25%{transform:translate(-6px,3px)}50%{transform:translate(5px,-4px)}75%{transform:translate(-3px,-2px)}}
+</style>
+<div id="fx" hidden><canvas id="fxCv"></canvas><div class="fxtxt"><div id="fxT"></div><div id="fxS"></div></div><div class="fxskip">タップで閉じる</div></div>
+
+<script>
+{
+const FX_TYPES=["birth","force","battle","faction","history","death","loss","triumph"];
+const FX_BG={birth:"#2a1a12",force:"#04161a",battle:"#1a0505",faction:"#0d0f14",history:"#03040a",death:"#000",loss:"#1c1f24",triumph:"#2a1d05"};
+let fxRun=null;
+function playFx(type,title,sub){
+  if(!FX_TYPES.includes(type))return;
+  const box=$('fx'),cv=$('fxCv'),ctx=cv.getContext('2d');
+  $('fxT').textContent=title||'';$('fxS').textContent=sub||'';
+  box.style.background=FX_BG[type];box.className='on '+type;box.hidden=false;
+  const W=cv.width=innerWidth*devicePixelRatio,H=cv.height=innerHeight*devicePixelRatio,cx=W/2,cy=H/2,D=Math.hypot(W,H);
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dur=type==="death"?5200:3600,t0=performance.now();
+  const P=Array.from({length:type==="history"?260:140},()=>({a:Math.random()*6.283,d:Math.random()*D*.5,x:Math.random()*W,y:Math.random()*H,v:.3+Math.random(),s:Math.random()}));
+  const bolts=[];
+  cancelAnimationFrame(fxRun);
+  const close=()=>{cancelAnimationFrame(fxRun);box.className='';setTimeout(()=>box.hidden=true,400);box.onclick=null};
+  box.onclick=close;
+  const frame=now=>{
+    const t=Math.max(0,(now-t0)/dur),e=Math.min(1,t);
+    ctx.clearRect(0,0,W,H);
+    if(!reduce)switch(type){
+    case"force":for(let i=0;i<5;i++){const r=((e*1.6+i/5)%1)*D*.6;ctx.strokeStyle=`rgba(98,211,219,${.5*(1-r/(D*.6))})`;ctx.lineWidth=3*devicePixelRatio;ctx.beginPath();ctx.arc(cx,cy,r,0,6.283);ctx.stroke()}
+      for(const p of P){p.y-=p.v*3*devicePixelRatio;if(p.y<0)p.y=H;ctx.fillStyle=`rgba(160,240,245,${.3+p.s*.6})`;ctx.fillRect(p.x,p.y,2*devicePixelRatio,2*devicePixelRatio)}break;
+    case"battle":if(Math.random()<.35)bolts.push({x:Math.random()<.5?0:W,y:Math.random()*H,dy:(Math.random()-.5)*H*.6,c:Math.random()<.5?"#ff3b2f":"#3bff7a",l:0});
+      for(const b of bolts){b.l+=.12;const dir=b.x===0?1:-1,x1=b.x+dir*W*b.l,y1=b.y+b.dy*b.l;ctx.strokeStyle=b.c;ctx.lineWidth=4*devicePixelRatio;ctx.shadowColor=b.c;ctx.shadowBlur=16;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x1-dir*W*.12,y1-b.dy*.12);ctx.stroke()}
+      ctx.shadowBlur=0;if(Math.random()<.06){ctx.fillStyle="rgba(255,180,120,.35)";ctx.fillRect(0,0,W,H)}break;
+    case"history":for(const p of P){p.d+=p.v*(8+e*60)*devicePixelRatio;if(p.d>D*.6)p.d=Math.random()*20;const l=Math.min(p.d*.25,140*devicePixelRatio);ctx.strokeStyle=`rgba(220,230,255,${.4+p.s*.6})`;ctx.lineWidth=1.5*devicePixelRatio;ctx.beginPath();ctx.moveTo(cx+Math.cos(p.a)*p.d,cy+Math.sin(p.a)*p.d);ctx.lineTo(cx+Math.cos(p.a)*(p.d-l),cy+Math.sin(p.a)*(p.d-l));ctx.stroke()}break;
+    case"birth":{const g=ctx.createRadialGradient(cx,cy,0,cx,cy,D*.5*e+1);g.addColorStop(0,"rgba(255,226,170,.9)");g.addColorStop(1,"rgba(255,140,80,0)");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+      for(const p of P){if(p.s<.5)continue;ctx.fillStyle=`rgba(255,245,220,${Math.abs(Math.sin(now/300+p.a))})`;ctx.fillRect(p.x,p.y,2*devicePixelRatio,2*devicePixelRatio)}break}
+    case"death":ctx.fillStyle=`rgba(255,255,255,${Math.max(0,1-e*1.2)})`;ctx.beginPath();ctx.arc(cx,cy*.6,3*devicePixelRatio*(1+Math.sin(now/400)*.2),0,6.283);ctx.fill();break;
+    case"loss":for(const p of P){p.y+=p.v*4*devicePixelRatio;if(p.y>H)p.y=0;ctx.strokeStyle="rgba(180,190,205,.35)";ctx.lineWidth=1*devicePixelRatio;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.x-3,p.y+18*devicePixelRatio);ctx.stroke()}break;
+    case"triumph":ctx.save();ctx.translate(cx,cy);ctx.rotate(now/3000);for(let i=0;i<16;i++){ctx.rotate(6.283/16);ctx.fillStyle="rgba(255,205,90,.12)";ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(D,-D*.08);ctx.lineTo(D,D*.08);ctx.fill()}ctx.restore();
+      for(const p of P){p.y-=p.v*5*devicePixelRatio;if(p.y<0)p.y=H;ctx.fillStyle=`hsl(${40+p.s*20} 100% ${60+p.s*20}%)`;ctx.fillRect(p.x,p.y,3*devicePixelRatio,3*devicePixelRatio)}break;
+    case"faction":for(let i=0;i<4;i++){const k=Math.min(1,Math.max(0,e*3-i*.25)),y=H*[.14,.24,.72,.82][i];ctx.fillStyle=i%2?"rgba(255,106,61,.8)":"rgba(239,220,189,.25)";ctx.fillRect(i%2?W*(1-k):0,y,W*k,H*.03)}break;
+    }
+    if(t<1)fxRun=requestAnimationFrame(frame);else close();
+  };
+  fxRun=requestAnimationFrame(frame);
+}
+
+const SCENES=["desert","city","forest","ocean","snow","space","swamp","volcano","clouds","plains","ruins"];
+const WORLD_SCENE={"タトゥイーン":"desert","ジャクー":"desert","ライロス":"desert","コルサント":"city","ナー・シャダー":"city","コレリア":"city","ナブー":"plains","オルデラン":"plains","ロザル":"plains","ダントゥイーン":"plains","キャッシーク":"forest","エンドア":"forest","モン・カラ":"ocean","ベスピン":"clouds","ダソミア":"swamp","ダゴバ":"swamp","ホス":"snow","クリスタル":"snow","ムスタファー":"volcano","ジェダ":"ruins","マンダロア":"ruins","宇宙":"space","船":"space","艦":"space","ステーション":"space"};
+function guessScene(loc){loc=String(loc||"");for(const k in WORLD_SCENE)if(loc.includes(k))return WORLD_SCENE[k];return "plains"}
+function rng(seed){let a=0;for(const c of String(seed))a=(a*31+c.charCodeAt(0))|0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function stars(r,n,h,col="#fff"){let s="";for(let i=0;i<n;i++)s+=`<circle cx="${(r()*800).toFixed(1)}" cy="${(r()*h).toFixed(1)}" r="${(r()*1.4+.3).toFixed(2)}" fill="${col}" opacity="${(r()*.7+.3).toFixed(2)}"/>`;return s}
+function ridge(r,y,amp,col,steps=12){let d=`M0 240 L0 ${y}`;for(let i=1;i<=steps;i++)d+=` L${(800/steps*i).toFixed(0)} ${(y+(r()-.5)*amp).toFixed(0)}`;return `<path d="${d} L800 240Z" fill="${col}"/>`}
+function dunes(y,col,ph){let d=`M0 240 L0 ${y}`;for(let x=0;x<=800;x+=40)d+=` L${x} ${(y+Math.sin(x/90+ph)*14).toFixed(1)}`;return `<path d="${d} L800 240Z" fill="${col}"/>`}
+function sky(id,a,b){return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="800" height="240" fill="url(#${id})"/>`}
+function sceneSVG(kind,seed){
+  const r=rng(kind+seed);let g="";
+  switch(kind){
+  case"desert":g=sky("k"+kind,"#f2a65a","#ffd9a0")+`<circle cx="610" cy="70" r="30" fill="#fff4d6"/><circle cx="670" cy="96" r="19" fill="#ffe6b0"/>`+dunes(160,"#e0a463",0)+dunes(185,"#c9874a",2)+dunes(212,"#a96a36",4)+`<g fill="#8a5a33"><rect x="120" y="150" width="46" height="34" rx="23"/><rect x="170" y="160" width="30" height="24" rx="15"/></g>`;break;
+  case"city":g=sky("k"+kind,"#0c1430","#3b2d5e")+stars(r,40,90);for(let i=0;i<26;i++){const w=20+r()*36,h=60+r()*150,x=i*32-10;g+=`<rect x="${x}" y="${240-h}" width="${w}" height="${h}" fill="${r()<.5?"#1b1f3a":"#262a4d"}"/>`;for(let j=0;j<h/14;j++)if(r()<.35)g+=`<rect x="${x+4+r()*(w-8)}" y="${240-h+6+j*14}" width="3" height="5" fill="#ffd27a"/>`}for(let i=0;i<10;i++)g+=`<rect x="${r()*800}" y="${40+r()*90}" width="${14+r()*20}" height="2" rx="1" fill="${r()<.5?"#ff7a5c":"#7ad9ff"}"/>`;break;
+  case"forest":g=sky("k"+kind,"#9ccf9a","#e8f2c8");for(let l=0;l<3;l++){const c=["#5d8a55","#3f6b3b","#24472a"][l];for(let i=0;i<14;i++){const x=r()*820-10,w=8+l*6;g+=`<rect x="${x}" y="${40+l*20}" width="${w}" height="240" fill="${c}"/><ellipse cx="${x+w/2}" cy="${50+l*25+r()*30}" rx="${30+l*12}" ry="${22+l*6}" fill="${c}"/>`}}break;
+  case"ocean":g=sky("k"+kind,"#4fb3d9","#bfe9f5")+`<rect y="150" width="800" height="90" fill="#1e6f9a"/>`;for(let i=0;i<5;i++)g+=`<path d="M0 ${165+i*16} ${Array.from({length:21},(_,k)=>`Q${k*40-20} ${160+i*16} ${k*40} ${165+i*16}`).join(" ")}" stroke="#7fd0ec" stroke-width="2" fill="none" opacity=".6"/>`;g+=`<g fill="#e9f4f7"><path d="M520 150a60 40 0 0 1 120 0Z"/><path d="M600 150a34 26 0 0 1 68 0Z" fill="#cfe5ec"/></g>`;break;
+  case"snow":g=sky("k"+kind,"#a9c6e0","#eef4fa")+ridge(r,120,60,"#d7e4f0")+ridge(r,170,30,"#ffffff")+stars(r,70,240,"#fff");break;
+  case"space":g=`<rect width="800" height="240" fill="#05060d"/>`+stars(r,160,240)+`<circle cx="560" cy="150" r="70" fill="#c06a3f"/><circle cx="545" cy="135" r="70" fill="#05060d" opacity=".35"/><ellipse cx="560" cy="150" rx="120" ry="18" fill="none" stroke="#e8c38a" stroke-width="4" opacity=".7"/>`;break;
+  case"swamp":g=sky("k"+kind,"#4c5d45","#9aa88a");for(let i=0;i<9;i++){const x=r()*800;g+=`<path d="M${x} 240 Q${x+10} 150 ${x-20} 90 M${x-20} 120 q-30 -10 -40 10 M${x-6} 150 q30 -12 44 4" stroke="#2c3627" stroke-width="${6+r()*6}" fill="none" stroke-linecap="round"/>`}g+=`<rect y="190" width="800" height="50" fill="#38463a"/><rect y="130" width="800" height="70" fill="#c9d3be" opacity=".25"/>`;break;
+  case"volcano":g=sky("k"+kind,"#2a0c08","#7a2512")+ridge(r,110,70,"#3a1610")+ridge(r,170,40,"#220c08");for(let i=0;i<4;i++)g+=`<path d="M${r()*800} 240 q${r()*80-40} -30 ${r()*60} -60" stroke="#ff7a2a" stroke-width="5" fill="none"/>`;g+=stars(r,40,200,"#ff9a4a");break;
+  case"clouds":g=sky("k"+kind,"#f6a37a","#ffe0c4");for(let i=0;i<9;i++)g+=`<ellipse cx="${r()*800}" cy="${120+r()*110}" rx="${80+r()*90}" ry="${24+r()*18}" fill="#fff" opacity="${.5+r()*.4}"/>`;g+=`<g fill="#e8dcd2"><rect x="470" y="70" width="90" height="40" rx="6"/><path d="M450 110h130l-40 50h-50Z"/></g>`;break;
+  case"ruins":g=sky("k"+kind,"#d6c39a","#f0e4c6")+ridge(r,180,20,"#b9a173");for(let i=0;i<7;i++){const x=60+i*110+r()*30,h=40+r()*100;g+=`<rect x="${x}" y="${190-h}" width="22" height="${h}" fill="#8f7a55"/><rect x="${x-6}" y="${186-h}" width="34" height="8" fill="#7a6646"/>`}break;
+  default:g=sky("k"+kind,"#7cc0e8","#d9f0fb")+ridge(r,150,40,"#8fb37a")+ridge(r,190,20,"#6c9a59")+`<circle cx="120" cy="60" r="26" fill="#fff7d0"/>`;
+  }
+  return `<svg viewBox="0 0 800 240" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${g}</svg>`;
+}
+const SP={
+ "人間":{skin:["#f1d0b5","#e0b08c","#c68a62","#8d5a3b","#5e3b26"],hair:1,life:85},
+ "トワイレック":{skin:["#5fa3c9","#6cbf86","#c85a5a","#d99a5c"],wrap:1,life:85},
+ "ウーキー":{skin:["#7a5232","#5e3f27","#9a6b44"],fur:1,life:400},
+ "ローディアン":{skin:["#6aa35a","#4f8c66"],eye:"#111",big:1,life:80},
+ "ザブラク":{skin:["#e3b48f","#c9765a","#d9c4a8"],horns:1,marks:1,life:90},
+ "ミリアラン":{skin:["#c9c46a","#b9b878"],dots:1,hair:1,life:90},
+ "モン・カラマリ":{skin:["#e07b4f","#d9704a"],round:1,big:1,eye:"#2b1d14",life:90},
+ "ボサン":{skin:["#c9b08a","#a88d66"],fur:1,life:90},
+ "トグルータ":{skin:["#e06a3f","#d1503a"],marks:1,life:95},
+ "ジャワ":{skin:["#4a3a2a"],hood:1,small:1,life:80},
+ "チス":{skin:["#4f78c4","#3d63a8"],eye:"#e2463a",hair:1,life:90},
+ "サラスタン":{skin:["#9a9a8e","#b0a99a"],big:1,eye:"#111",life:85},
+ "デュロス":{skin:["#5c9c9a","#4e8a8a"],eye:"#d9483b",life:90},
+ "イウォーク":{skin:["#8a6440","#5a4128","#c9b79a"],fur:1,ears:1,small:1,life:60},
+ "グンガン":{skin:["#d99a5c","#c47a4a"],frill:1,big:1,eye:"#e8b13a",life:90}
+};
+function portraitSVG(S){
+  const t=SP[S.species]||SP["人間"],r=rng(S.name+S.species+S.birth);
+  const skin=t.skin[Math.floor(r()*t.skin.length)];
+  const life=t.life,ratio=S.age/life,child=S.age<13,old=ratio>.68;
+  const hairCol=old?"#d8d4cc":["#2a1a10","#5a3a22","#b07a3a","#1a1a1a","#7a2e1e"][Math.floor(r()*5)];
+  const cloth=`hsl(${Math.floor(r()*360)} 35% ${child?55:38}%)`;
+  const hs=child?1.12:1,cy=child?62:58;
+  const eye=t.eye||["#3a2a1a","#2a4a6a","#3a5a2a"][Math.floor(r()*3)];
+  let g=`<rect width="120" height="140" fill="#00000022"/>`;
+  if(S.forceKnown&&S.forceShown>=40)g+=`<circle cx="60" cy="70" r="56" fill="none" stroke="#62d3db" stroke-width="3" opacity=".55"/>`;
+  g+=`<path d="M${child?22:14} 140 Q${child?24:16} ${child?104:100} 60 ${child?98:94} Q${child?96:104} ${child?104:100} ${child?98:106} 140Z" fill="${cloth}"/>`;
+  g+=`<rect x="52" y="${cy+20}" width="16" height="18" fill="${skin}"/>`;
+  if(t.hood)g+=`<path d="M22 140 Q20 40 60 26 Q100 40 98 140Z" fill="#6b4a2a"/>`;
+  g+=`<g transform="translate(60 ${cy}) scale(${hs}) translate(-60 -${cy})">`;
+  if(t.ears)g+=`<circle cx="40" cy="${cy-28}" r="10" fill="${skin}"/><circle cx="80" cy="${cy-28}" r="10" fill="${skin}"/>`;
+  if(t.frill)g+=`<path d="M34 ${cy-10} q-14 10 -6 34 M86 ${cy-10} q14 10 6 34" stroke="${skin}" stroke-width="8" fill="none" stroke-linecap="round"/>`;
+  g+=t.round?`<ellipse cx="60" cy="${cy-4}" rx="27" ry="30" fill="${skin}"/>`:`<ellipse cx="60" cy="${cy}" rx="${t.small?20:22}" ry="${t.small?24:27}" fill="${skin}"/>`;
+  if(t.fur)g+=`<ellipse cx="60" cy="${cy-2}" rx="25" ry="30" fill="${skin}"/><ellipse cx="60" cy="${cy+8}" rx="13" ry="12" fill="#00000022"/>`;
+  if(t.hair&&!t.fur){const st=Math.floor(r()*3);g+=st===0?`<path d="M37 ${cy-6} Q38 ${cy-34} 60 ${cy-32} Q84 ${cy-34} 83 ${cy-6} Q78 ${cy-22} 60 ${cy-22} Q44 ${cy-22} 37 ${cy-6}Z" fill="${hairCol}"/>`:st===1?`<path d="M36 ${cy+20} Q30 ${cy-36} 60 ${cy-32} Q90 ${cy-36} 84 ${cy+20} Q82 ${cy-14} 60 ${cy-20} Q38 ${cy-14} 36 ${cy+20}Z" fill="${hairCol}"/>`:`<path d="M38 ${cy-10} Q40 ${cy-30} 60 ${cy-29} Q80 ${cy-30} 82 ${cy-10}Z" fill="${hairCol}"/>`}
+  if(t.wrap)g+=`<path d="M36 ${cy-8} Q38 ${cy-36} 60 ${cy-34} Q82 ${cy-36} 84 ${cy-8} L80 ${cy-12} Q60 ${cy-20} 40 ${cy-12}Z" fill="${cloth}"/>`;
+  if(t.horns)for(const[x,y]of[[48,cy-24],[60,cy-27],[72,cy-24],[54,cy-17],[66,cy-17]])g+=`<path d="M${x-2} ${y} l2 -5 l2 5Z" fill="#e9e0cc"/>`;
+  if(t.marks)g+=`<path d="M44 ${cy-2} q4 6 8 0 M68 ${cy-2} q4 6 8 0" stroke="#fff" stroke-width="2" fill="none" opacity=".8"/>`;
+  if(t.dots)g+=`<g fill="#3a4a8a">${[48,54,60,66,72].map(x=>`<rect x="${x-1.5}" y="${cy+12}" width="3" height="3" transform="rotate(45 ${x} ${cy+13})"/>`).join("")}</g>`;
+  const ey=cy-2,ex=t.round?16:9,er=t.big?(t.round?5.5:5):(child?3:2.4);
+  g+=`<circle cx="${60-ex}" cy="${ey}" r="${er}" fill="${eye}"/><circle cx="${60+ex}" cy="${ey}" r="${er}" fill="${eye}"/>`;
+  if(!t.big)g+=`<circle cx="${60-ex+.8}" cy="${ey-.8}" r=".8" fill="#fff"/><circle cx="${60+ex+.8}" cy="${ey-.8}" r=".8" fill="#fff"/>`;
+  if(!t.hood)g+=`<path d="M53 ${cy+12} q7 ${child?5:3} 14 0" stroke="#00000066" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  if(old)g+=`<path d="M44 ${ey+6} q4 2 7 0 M69 ${ey+6} q4 2 7 0 M50 ${cy-16} h20" stroke="#00000040" stroke-width="1.4" fill="none"/>`;
+  g+=`</g>`;
+  if(S.dead)g+=`<rect width="120" height="140" fill="#000" opacity=".45"/>`;
+  return `<svg viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="主人公の姿">${g}</svg>`;
+}
+
+const SPECIES=["人間","トワイレック","ウーキー","ローディアン","ザブラク","ミリアラン","モン・カラマリ","ボサン","トグルータ","ジャワ","チス","サラスタン","デュロス","イウォーク","グンガン"];
+const WORLDS=["タトゥイーン","コルサント","ナブー","コレリア","オルデラン","キャッシーク","ジャクー","ライロス","モン・カラ","ダントゥイーン","ナー・シャダー","ベスピン","エンドアの月","ロザル","マンダロア","ジェダ","ダソミア","クリスタル"];
+const ERAS=[["","ランダム"],["-80","共和国の安定期(約80 BBY)"],["-45","共和国末期(約45 BBY)"],["-30","クローン大戦前夜(約30 BBY)"],["-12","帝国の支配下(約12 BBY)"],["-2","反乱の始まり(約2 BBY)"],["8","新共和国(約8 ABY)"],["25","ファースト・オーダー台頭期(約25 ABY)"]];
+const $=id=>document.getElementById(id);
+const opt=(a,rand=true)=>(rand?'<option value="">ランダム</option>':'')+a.map(x=>Array.isArray(x)?`<option value="${x[0]}">${x[1]}</option>`:`<option>${x}</option>`).join('');
+$('fSpecies').innerHTML=opt(SPECIES);$('fWorld').innerHTML=opt(WORLDS);$('fEra').innerHTML=opt(ERAS,false);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const yr=y=>y<0?`${-y} BBY`:`${y} ABY`;
+const NAMES=["カエル","ミラ","ダヴァン","ソーラ","ジェン","ヴェス","オリン","タリ","ケド","ナーラ","ブリン","エズラン","リオ","サシャ","ドーヴ","イーラ"];
+
+let S=null; // game state
+let busy=false;
+
+function randForce(){const r=Math.random();return r<.8?Math.floor(Math.random()*8):r<.97?10+Math.floor(Math.random()*30):r<.995?45+Math.floor(Math.random()*30):80+Math.floor(Math.random()*20)}
+function randSpecies(){return Math.random()<.55?"人間":pick(SPECIES)}
+function randClass(){const r=Math.random();return r<.18?"極貧":r<.5?"貧しい":r<.85?"ふつう":r<.97?"裕福":"名家・権力者の家"}
+
+function newLife(c){
+  const birth=c.era!==""&&c.era!=null?Number(c.era)+Math.round(Math.random()*6-3):Math.round(-70+Math.random()*100);
+  const cls=c.cls||randClass();
+  S={name:c.name||pick(NAMES),sex:c.sex||pick(["男性","女性"]),species:c.species||randSpecies(),world:c.world||pick(WORLDS),cls,
+    forceTrue:c.force!==""&&c.force!=null?Number(c.force):randForce(),forceKnown:c.force!==""&&c.force!=null&&Number(c.force)>0,forceShown:0,
+    birth,year:birth,age:0,location:"",job:"なし",health:100,credits:{"極貧":0,"貧しい":50,"ふつう":500,"裕福":20000,"名家・権力者の家":500000}[cls],reputation:0,
+    log:[],chap:0,narr:"",choices:[],dead:false,epitaph:"",fate:!!c.fate};
+  S.location=S.world;
+  save();show();turn(null);
+}
+
+function sys(){return `あなたは「スター・ウォーズ」の銀河の正史(カノン)に詳しい語り手。プレイヤーはこの銀河に生まれた一人の架空の人物として、生まれてから死ぬまでの一生を生きる。日本語で書く。
+ルール:
+- 正史の出来事(例:32 BBYナブー封鎖、22 BBYクローン大戦開戦、19 BBYオーダー66と帝国成立、0 BBY/ABYヤヴィンの戦い、3 ABYホス、4 ABYエンドア、5 ABYジャクーの戦い、34 ABYスターキラー基地、35 ABYエクセゴル)は正史どおりの年に起こり、主人公はふつうその流れを変えられない。ただし巻き込まれたり、端役として関わったりはする。
+- 物語には必ずその時代の勢力争いを絡める(共和国軍とクローン、分離主義勢力、帝国軍、審問官、反乱同盟、新共和国、ファースト・オーダー、レジスタンス、犯罪組織、マンダロリアン、賞金稼ぎなど、時代に合うもの)。戦争、徴兵、勧誘、占領、検問、密輸、スパイ、脱走、難民、軍需工場などの形で、主人公の暮らしに軍や勢力が入り込んでくる。2〜3章に一度は勢力と直接関わる場面を作り、選択肢の3つのうち1つはたいてい勢力に関わる道(入隊、協力、裏切り、抵抗、逃亡など)にする。勢力に入った後は、任務、昇進、戦闘、仲間の死、組織の命令と良心の板挟みなどを描く。ただし関わらずに生きようとする自由も残し、その場合も情勢が生活に影響する。
+- 主人公はたいてい平凡な人。英雄的な展開は素質と選択と運が揃ったときだけ。正史の有名人物は、自然な場合に限り短く登場してよい。
+- 時間は選択ごとに数か月〜数年進める。子ども時代は早めに進め、重要な局面はゆっくり。年齢に合った選択肢を出す(幼児期は親の行動や小さな選択)。
+- 種族の寿命を考慮する(人間は70〜90歳前後、ウーキーは数百年など)。健康が0になる、老衰、戦争、事故などで死ぬことがある。描写は過激にしない。
+- フォースの素質(真の値:${S.forceTrue}/100)は主人公本人が気づくまで明かさない。素質が低ければ一生何も起きない。高ければ不思議な出来事や、ジェダイ・シス・帝国の審問官などに見つかる可能性がある(時代に応じて)。気づいた時点でforce_revealed=trueにする。
+- 数値の変化はもっともらしく。credits(クレジット)は実額で増減。healthは0〜100。reputationは-100〜100。
+- narrationは200〜380字。具体的な場所・人・匂い・音を入れ、プレイヤーの直前の行動の結果から書き始める。
+- choicesは性格の違う3つの短い行動(各40字以内)。
+必ず次のJSONだけを返す:
+{"narration":string,"years_passed":number(小数可),"location":string,"job":string,"faction":string(今の所属。なければ「なし」。例:帝国軍 第4歩兵連隊 伍長、反乱同盟の協力者),"delta":{"health":number,"credits":number,"reputation":number},"force_revealed":boolean,"force_level_now":number(本人が今感じている強さ0-100、未覚醒なら0),"scene":"desert|city|forest|ocean|snow|space|swamp|volcano|clouds|plains|ruins のどれか1つ(今いる場所の景色)","moment":{"type":"none|birth|force|battle|faction|history|death|loss|triumph","title":"15字以内の見出し"}(人生の大きな節目だけnone以外にする。目安は4章に1回以下。battle=戦闘や襲撃に巻き込まれる、faction=勢力への入隊・離脱・裏切り、history=正史の大事件に居合わせる、loss=大切な人を失う、triumph=昇進・成功・大きな勝利、force=フォースの覚醒や修行の転機、death=主人公の死),"log_entry":string(年表用、25字以内),"choices":[string,string,string],"dead":boolean,"epitaph":string(死んだ時だけ、人生の総括200字程度。他は空文字)}`}
+
+function profile(){return `主人公:${S.name}(${S.sex}、${S.species})。出身:${S.world}。家庭:${S.cls}。生年:${yr(S.birth)}。
+現在:${yr(Math.floor(S.year))}、${Math.floor(S.age)}歳、場所:${S.location}、職業:${S.job}、所属:${S.faction||'なし'}、健康${S.health}、資産${S.credits}クレジット、評判${S.reputation}、本人が自覚しているフォース:${S.forceKnown?S.forceShown:"自覚なし"}。
+これまでの年表:\n${S.log.slice(-25).map(l=>`${yr(l.y)} ${l.a}歳 ${l.t}`).join('\n')||"(誕生前)"}`}
+
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
+let KEY=LS('galaxyLifeKey')||'';let MODEL=LS('galaxyLifeModel')||'gemini-3.5-flash';
+const API='https://generativelanguage.googleapis.com/v1beta/';
+async function gemini(text){
+  const res=await fetch(API+'models/'+encodeURIComponent(MODEL)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':KEY},
+    body:JSON.stringify({contents:[{role:'user',parts:[{text}]}],generationConfig:{responseMimeType:'application/json',temperature:1}})});
+  if(!res.ok){const e=new Error('http');e.status=res.status;try{e.detail=(await res.json())?.error?.message}catch(_){};throw e}
+  const j=await res.json();
+  const t=(j.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');
+  const m=t.match(/\{[\s\S]*\}/);if(!m)throw new Error('parse');
+  return JSON.parse(m[0]);
+}
+async function loadModels(){
+  const msg=$('keyMsg');msg.textContent='接続を確認中…';
+  try{
+    const res=await fetch(API+'models?pageSize=200',{headers:{'x-goog-api-key':KEY}});
+    if(!res.ok)throw new Error(res.status);
+    const j=await res.json();
+    const ms=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/','')).filter(n=>/gemini/.test(n)&&!/(tts|image|audio|live|embed|vision|robotics|computer)/.test(n));
+    if(!ms.length)throw new Error('none');
+    const flash=ms.filter(n=>/flash/.test(n)&&!/lite|preview|exp/.test(n)).sort().reverse();
+    if(!ms.includes(MODEL))MODEL=flash[0]||ms[0];
+    $('modelSel').innerHTML=ms.map(n=>`<option${n===MODEL?' selected':''}>${n}</option>`).join('');
+    LS('galaxyLifeModel',MODEL);
+    msg.textContent='接続できたよ。キーを変えたいときはページ上の「APIキー」から。';$('keybox').classList.add('ok');
+  }catch(e){msg.innerHTML='';msg.className='note err';msg.textContent='接続できなかった。キーが正しいか確認してね。';$('keybox').classList.remove('ok')}
+}
+
+async function turn(action){
+  if(busy||S.dead)return;busy=true;
+  $('gameErr').hidden=true;$('choices').innerHTML='';$('freeForm').hidden=true;
+  $('narr').className='wait dots';$('narr').textContent=S.chap?'時が流れていく':'産声が上がる';
+  if(!KEY){busy=false;err('先にGemini APIキーを設定してね(右上の「APIキー」)。');return}
+  const last=S.narr?`\n直前の場面:${S.narr}`:'';
+  const msg=`${profile()}${last}\n\n${action==null?"主人公が生まれる場面から始めて。生まれた時代と場所の空気、家族を描く。years_passedは0、choicesは空配列でよい。":action==="__age5"?"5歳になるまで時間を進める。years_passedは5。0〜5歳の幼少期に起きたことを短く振り返り、5歳の主人公の今の場面を描く。choicesは5歳の子どもが取れる行動にする。":"プレイヤーの行動:"+action}`;
+  try{
+    const r=await gemini(sys()+"\n\n"+msg);
+    apply(r,action);
+  }catch(e){
+    err(e?.status===429?'無料枠の回数制限に当たったみたい。少し待つか、別のモデルを選んでもう一度試してね。':e?.status===400||e?.status===403?'APIキーかモデルに問題があるみたい。「APIキー」から設定を確認してね。':'物語の生成に失敗した。もう一度試してね。');
+  }
+  busy=false;
+}
+
+function apply(r,action){
+  if(!r||typeof r.narration!=="string")throw new Error("bad");
+  const yp=action==null?0:action==="__age5"?Math.max(0,5-S.age):Math.max(0,Number(r.years_passed)||0);
+  S.chap++;S.year+=yp;S.age+=yp;
+  S.faction=String(r.faction||S.faction||'なし').slice(0,40);
+  S.location=String(r.location||S.location).slice(0,40);S.job=String(r.job||S.job).slice(0,30);
+  const d=r.delta||{};
+  S.health=Math.max(0,Math.min(100,S.health+(Number(d.health)||0)));
+  S.credits=Math.max(0,Math.round(S.credits+(Number(d.credits)||0)));
+  S.reputation=Math.max(-100,Math.min(100,S.reputation+(Number(d.reputation)||0)));
+  const wasKnown=S.forceKnown;
+  if(r.force_revealed){S.forceKnown=true}
+  if(S.forceKnown)S.forceShown=Math.max(S.forceShown,Math.min(100,Number(r.force_level_now)||0));
+  S.scene=SCENES.includes(r.scene)?r.scene:guessScene(S.location);
+  S.narr=r.narration;
+  S.choices=Array.isArray(r.choices)?r.choices.slice(0,3).map(c=>String(c).slice(0,80)):[];
+  if(r.log_entry)S.log.push({y:Math.floor(S.year),a:Math.floor(S.age),t:String(r.log_entry).slice(0,40)});
+  if(r.dead||S.health<=0){S.dead=true;S.epitaph=String(r.epitaph||"静かに生涯を閉じた。")}
+  save();render();
+  let mt=r.moment&&r.moment.type,ttl=r.moment&&r.moment.title;
+  if(action==null){mt="birth";ttl=S.name+" 誕生"}
+  else if(S.dead){mt="death";ttl=S.name+" 永眠"}
+  else if(S.forceKnown&&!wasKnown){mt="force";ttl=(r.moment&&r.moment.type==="force"&&ttl)?ttl:"フォースの目覚め"}
+  if(mt&&mt!=="none")playFx(mt,String(ttl||"").slice(0,24),yr(Math.floor(S.year))+"  "+Math.floor(S.age)+"歳");
+}
+
+function err(m){$('narr').className='';$('narr').textContent=S.narr||'';const e=$('gameErr');e.textContent=m;e.hidden=false;
+  const c=$('choices');c.innerHTML='';const b=document.createElement('button');b.textContent='もう一度試す';b.onclick=()=>turn(S._lastAction??null);c.append(b)}
+
+function stat(label,val,pct,cls=''){return `<div class="st ${cls}"><span>${label}</span><b>${val}</b>${pct!=null?`<div class="bar"><i style="width:${Math.max(0,Math.min(100,pct))}%"></i></div>`:''}</div>`}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function render(){
+  $('who').innerHTML=`<strong>${esc(S.name)}</strong><span>${esc(S.species)}・${esc(S.sex)}</span><span>${esc(S.world)}生まれ(${yr(S.birth)})</span><span>家庭:${esc(S.cls)}</span>`;
+  $('hud').innerHTML=stat('銀河暦',yr(Math.floor(S.year)))+stat('年齢',Math.floor(S.age)+'歳')+stat('健康',S.health,S.health)+stat('資産',S.credits.toLocaleString()+' cr')+stat('評判',S.reputation,(S.reputation+100)/2)+stat('現在地',esc(S.location))+stat('職業',esc(S.job))+stat('所属',esc(S.faction||'なし'))+(S.forceKnown?stat('フォース',S.forceShown,S.forceShown,'force'):stat('フォース','???'));
+  $('scene').innerHTML=sceneSVG(S.scene||guessScene(S.location),S.chap);$('portrait').innerHTML=portraitSVG(S);
+  $('chap').textContent=S.chap?`第${S.chap}章 ・ ${yr(Math.floor(S.year))}`:'';
+  $('narr').className='';$('narr').textContent=S.narr;
+  const c=$('choices');c.innerHTML='';
+  if(!S.dead&&S.age<5){const b=document.createElement('button');b.className='go';b.textContent='5歳になる';b.onclick=()=>act('__age5');c.append(b);$('freeForm').hidden=true}
+  else if(!S.dead){S.choices.forEach(t=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>act(t);c.append(b)});$('freeForm').hidden=false}
+  else $('freeForm').hidden=true;
+  $('end').hidden=!S.dead;$('epitaph').textContent=S.dead?`${S.name}、享年${Math.floor(S.age)}(${yr(Math.floor(S.year))})。\n${S.epitaph}`:'';
+  $('epitaph').style.whiteSpace='pre-wrap';
+  $('log').innerHTML=S.log.map(l=>`<li><small>${yr(l.y)}・${l.a}歳</small>${esc(l.t)}</li>`).join('');
+  $('log').scrollTop=1e6;
+}
+function act(t){S._lastAction=t;turn(t)}
+
+function show(){const g=!!S;$('setup').hidden=g;$('game').hidden=!g;$('resetBtn').hidden=!g;if(g)render()}
+function save(){try{localStorage.setItem('galaxyLife',JSON.stringify(S))}catch(e){}saveInfo()}
+function saveInfo(){const el=$('saveInfo');if(!el)return;el.textContent=S?`保存中の人生:${S.name}(${Math.floor(S.age)}歳・${yr(Math.floor(S.year))})。閉じても次に開けば続きから。`:'進行は自動でこのブラウザに保存される。';$('expBtn').disabled=!S}
+
+$('chooseBtn').onclick=()=>newLife({name:$('fName').value.trim(),sex:$('fSex').value,species:$('fSpecies').value,world:$('fWorld').value,era:$('fEra').value,cls:$('fClass').value,force:$('fForce').value});
+$('fateBtn').onclick=()=>newLife({fate:true});
+$('freeForm').onsubmit=e=>{e.preventDefault();const v=$('freeIn').value.trim();if(!v)return;$('freeIn').value='';act(v)};
+let confirmReset=false;
+$('resetBtn').onclick=()=>{if(!S.dead&&!confirmReset){confirmReset=true;$('resetBtn').textContent='本当に? もう一度押す';setTimeout(()=>{confirmReset=false;$('resetBtn').textContent='新しい人生'},3000);return}
+  confirmReset=false;$('resetBtn').textContent='新しい人生';S=null;save();try{localStorage.removeItem('galaxyLife')}catch(e){}show()};
+$('againBtn').onclick=()=>{S=null;try{localStorage.removeItem('galaxyLife')}catch(e){}show()};
+
+function start(d){
+  let st=d&&d.S;
+  if(!st){try{st=JSON.parse(localStorage.getItem('galaxyLife')||'null')}catch(e){}}
+  S=st||null;show();saveInfo();
+  if(S&&!S.narr&&!S.dead)turn(null);
+}
+$('keySave').onclick=()=>{const v=$('keyIn').value.trim();if(!v)return;KEY=v;LS('galaxyLifeKey',v);$('keyIn').value='';$('keyMsg').className='note';loadModels()};
+$('modelSel').onchange=e=>{MODEL=e.target.value;LS('galaxyLifeModel',MODEL)};
+$('keyBtn').onclick=()=>{$('keybox').classList.remove('ok');$('keybox').scrollIntoView({behavior:'smooth'});$('keyIn').focus()};
+$('expBtn').onclick=()=>{if(!S)return;const b=new Blob([JSON.stringify({game:'galaxy-life',v:1,S},null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`銀河の一生_${S.name}_${Math.floor(S.age)}歳.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('impIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const d=JSON.parse(await f.text());const st=d&&d.S;if(!st||typeof st.name!=='string'||typeof st.age!=='number'||!Array.isArray(st.log))throw 0;
+    if(S&&!S.dead&&S.name!==st.name){$('saveInfo').textContent=`今の人生(${S.name})は上書きされる。もう一度読み込むと確定。`;if(!window._impOk){window._impOk=1;setTimeout(()=>window._impOk=0,6000);return}}
+    window._impOk=0;S=st;save();show();if(!S.narr&&!S.dead)turn(null)}
+  catch(_){$('saveInfo').textContent='このファイルは読み込めなかった。書き出したセーブファイルを選んでね。'}};
+if(KEY)loadModels();
+start({});
+}
+</script>
+</body>
+</html>
